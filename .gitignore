@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Projet ###
+.idea/
+src/main/resources/application-local.properties
