@@ -12,6 +12,7 @@ target/
 *.iws
 *.iml
 *.ipr
+application-local.properties
 
 ### Eclipse ###
 .apt_generated
@@ -37,6 +38,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
 
 ### Projet ###
 .idea/
