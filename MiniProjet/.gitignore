@@ -1,0 +1,16 @@
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Compiled files
+*.class
+target/
+out/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
