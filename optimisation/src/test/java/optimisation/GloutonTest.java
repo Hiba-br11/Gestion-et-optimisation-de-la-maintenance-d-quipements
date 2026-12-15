@@ -1,5 +1,8 @@
 package optimisation;
 
+import optimisation.algo.Comparaison;
+import optimisation.modele.ComparaisonResultat;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDate;
@@ -68,5 +71,21 @@ class GloutonTest {
         assertEquals(Map.of(6, "Samir", 8, "Hela", 7, "Hela"), affectationsParId(p));
         assertEquals(Set.of(9, 5),
                 p.getNonAffectees().stream().map(Demande::getId).collect(Collectors.toSet()));
+    }
+    
+    @Test
+    void scenario5ComparaisonOrdreArrivee() {
+        List<Demande> ouvertes = List.of(d5(), d6(), d7(), d8(), d9(), d2(), d3());
+
+        ComparaisonResultat c = Comparaison.comparer(J16, ouvertes, techs, Map.of());
+
+        assertEquals(66, c.valeurAlgorithme());
+        assertEquals(0, c.critiquesNonTraiteesAlgorithme());
+
+        assertEquals(54, c.valeurOrdreArrivee());
+        assertEquals(1, c.critiquesNonTraiteesOrdreArrivee());   
+        assertEquals(Set.of(5, 7, 9, 8), c.ordreArrivee().getAffectations().stream()
+                .map(a -> a.demande().getId()).collect(Collectors.toSet()));
+        assertEquals(12, c.gain());
     }
 }
