@@ -42,4 +42,6 @@ build/
 
 ### Projet ###
 .idea/
+application-local.properties
 src/main/resources/application-local.properties
+attachements/
