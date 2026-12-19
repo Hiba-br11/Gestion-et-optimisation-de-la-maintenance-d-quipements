@@ -1,0 +1,91 @@
+package optimisation;
+
+import optimisation.algo.Comparaison;
+import optimisation.modele.ComparaisonResultat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.Test;
+
+import optimisation.algo.Glouton;
+import optimisation.modele.Affectation;
+import optimisation.modele.Categorie;
+import optimisation.modele.Demande;
+import optimisation.modele.Planification;
+import optimisation.modele.Priorite;
+import optimisation.modele.Technicien;
+
+class GloutonTest {
+
+    private static final LocalDate J16 = LocalDate.of(2026, 11, 16);
+
+    private final Technicien samir = new Technicien(1, "Samir", Set.of(Categorie.RESEAU, Categorie.MATERIEL), Set.of());
+    private final Technicien hela  = new Technicien(2, "Hela",  Set.of(Categorie.MATERIEL, Categorie.LOGICIEL), Set.of());
+    private final Technicien walid = new Technicien(3, "Walid", Set.of(Categorie.LOGICIEL), Set.of());
+    private final List<Technicien> techs = List.of(samir, hela, walid);
+
+    private Demande d2() { 
+    	return new Demande(2, Categorie.RESEAU, Priorite.HAUTE, 3, LocalDate.of(2026, 11, 20)); 
+    }
+    private Demande d3() { 
+    	return new Demande(3, Categorie.MATERIEL, Priorite.NORMALE, 2, LocalDate.of(2026, 11, 20)); 
+    }
+    private Demande d5() { 
+    	return new Demande(5, Categorie.MATERIEL, Priorite.BASSE, 4, LocalDate.of(2026, 11, 9)); 
+    }
+    private Demande d6() { 
+    	return new Demande(6, Categorie.RESEAU, Priorite.CRITIQUE, 6, LocalDate.of(2026, 11, 13)); 
+    }
+    private Demande d7() { 
+    	return new Demande(7, Categorie.MATERIEL, Priorite.NORMALE, 3, LocalDate.of(2026, 11, 10)); 
+    }
+    private Demande d8() { 
+    	return new Demande(8, Categorie.LOGICIEL, Priorite.HAUTE, 5, LocalDate.of(2026, 11, 12)); 
+    }
+    private Demande d9() { 
+    	return new Demande(9, Categorie.RESEAU, Priorite.NORMALE, 4, LocalDate.of(2026, 11, 11)); 
+    }
+
+    private Map<Integer, String> affectationsParId(Planification p) {
+        Map<Integer, String> m = new HashMap<>();
+        for (Affectation a : p.getAffectations()) {
+            m.put(a.demande().getId(), a.technicien().getPrenom());
+        }
+        return m;
+    }
+
+    @Test
+    void scenario5Glouton() {
+        List<Demande> ouvertes = List.of(d5(), d6(), d7(), d8(), d9(), d2(), d3());
+
+        Planification p = Glouton.planifierGlouton(J16, ouvertes, techs, Map.of());
+
+        assertEquals(66, p.getValeurTotale());
+        assertEquals(Map.of(6, "Samir", 8, "Hela", 7, "Hela"), affectationsParId(p));
+        assertEquals(Set.of(9, 5),
+                p.getNonAffectees().stream().map(Demande::getId).collect(Collectors.toSet()));
+    }
+    
+    @Test
+    void scenario5ComparaisonOrdreArrivee() {
+        List<Demande> ouvertes = List.of(d5(), d6(), d7(), d8(), d9(), d2(), d3());
+
+        ComparaisonResultat c = Comparaison.comparer(J16, ouvertes, techs, Map.of());
+
+        assertEquals(66, c.valeurAlgorithme());
+        assertEquals(0, c.critiquesNonTraiteesAlgorithme());
+
+        assertEquals(54, c.valeurOrdreArrivee());
+        assertEquals(1, c.critiquesNonTraiteesOrdreArrivee());   
+        assertEquals(Set.of(5, 7, 9, 8), c.ordreArrivee().getAffectations().stream()
+                .map(a -> a.demande().getId()).collect(Collectors.toSet()));
+        assertEquals(12, c.gain());
+    }
+}
