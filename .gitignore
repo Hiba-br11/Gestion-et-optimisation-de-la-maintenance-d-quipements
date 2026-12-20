@@ -39,6 +39,8 @@ build/
 ### Mac OS ###
 .DS_Store
 
+# Claude Code configuration
+.claude/
 
 ### Projet ###
 .idea/
