@@ -4,7 +4,7 @@ import optimisation.algo.Comparaison;
 import optimisation.modele.ComparaisonResultat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +25,8 @@ import optimisation.modele.Technicien;
 class GloutonTest {
 
     private static final LocalDate J16 = LocalDate.of(2026, 11, 16);
+    private static final LocalDate J17 = LocalDate.of(2026, 11, 17);
+    private static final LocalDate J23 = LocalDate.of(2026, 11, 23);
 
     private final Technicien samir = new Technicien(1, "Samir", Set.of(Categorie.RESEAU, Categorie.MATERIEL), Set.of());
     private final Technicien hela  = new Technicien(2, "Hela",  Set.of(Categorie.MATERIEL, Categorie.LOGICIEL), Set.of());
@@ -87,5 +89,40 @@ class GloutonTest {
         assertEquals(Set.of(5, 7, 9, 8), c.ordreArrivee().getAffectations().stream()
                 .map(a -> a.demande().getId()).collect(Collectors.toSet()));
         assertEquals(12, c.gain());
+    }
+    
+    @Test
+    void scenario7ReOptimisation() {
+        Demande d5 = d5();
+        d5.setPriorite(Priorite.CRITIQUE);   
+        List<Demande> ouvertes = List.of(d5, d9(), d2(), d3());
+        Planification p = Glouton.planifierGlouton(J17, ouvertes, techs, Map.of());
+        assertEquals(86, p.getValeurTotale());                              
+        assertEquals(Map.of(5, "Hela", 9, "Samir"), affectationsParId(p));
+        assertTrue(p.getNonAffectees().isEmpty());
+    }
+
+    @Test
+    void technicienIndisponibleNeRecoitRien() {
+        Technicien helaAbsente = new Technicien(2, "Hela",Set.of(Categorie.MATERIEL, Categorie.LOGICIEL), Set.of(J23));
+        Planification p = Glouton.planifierGlouton(J23, List.of(d3()),List.of(helaAbsente), Map.of());
+        assertTrue(p.getAffectations().isEmpty());
+        assertEquals(1, p.getNonAffectees().size());                        
+    }
+
+    @Test
+    void capaciteJournaliereRespectee() {
+        Map<Technicien, Integer> charge = Map.of(samir, 6);                 
+        Planification p = Glouton.planifierGlouton(J23, List.of(d2()), techs, charge);
+        assertTrue(p.getAffectations().isEmpty());
+        assertEquals(1, p.getNonAffectees().size());
+    }
+
+    @Test
+    void capaciteExactementAtteinteAcceptee() {
+        Map<Technicien, Integer> charge = Map.of(samir, 6);
+        Demande reseau2h = new Demande(10, Categorie.RESEAU, Priorite.NORMALE, 2, LocalDate.of(2026, 11, 20));
+        Planification p = Glouton.planifierGlouton(J23, List.of(reseau2h), techs, charge);
+        assertEquals(Map.of(10, "Samir"), affectationsParId(p));
     }
 }
