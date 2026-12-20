@@ -57,7 +57,7 @@ public final class Glouton {
         return new Planification(jour, affectations, nonAffectees, valeur);
     }
 
-    private static Technicien choisirTechnicien(Demande d, LocalDate jour,List<Technicien> techniciens, Map<Technicien, Integer> charge) {
+    static Technicien choisirTechnicien(Demande d, LocalDate jour,List<Technicien> techniciens, Map<Technicien, Integer> charge) {
         Technicien meilleur = null;
         for (Technicien t : techniciens) {
             if (!t.aCompetence(d.getCategorie())) continue;                 // compétence manquante

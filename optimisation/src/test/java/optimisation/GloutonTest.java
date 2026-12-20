@@ -22,6 +22,8 @@ import optimisation.modele.Planification;
 import optimisation.modele.Priorite;
 import optimisation.modele.Technicien;
 
+import optimisation.algo.RechercheLocale;
+
 class GloutonTest {
 
     private static final LocalDate J16 = LocalDate.of(2026, 11, 16);
@@ -124,5 +126,42 @@ class GloutonTest {
         Demande reseau2h = new Demande(10, Categorie.RESEAU, Priorite.NORMALE, 2, LocalDate.of(2026, 11, 20));
         Planification p = Glouton.planifierGlouton(J23, List.of(reseau2h), techs, charge);
         assertEquals(Map.of(10, "Samir"), affectationsParId(p));
+    }
+    @Test
+    void scenario5RechercheLocaleAtteint74() {
+        List<Demande> ouvertes = List.of(d5(), d6(), d7(), d8(), d9(), d2(), d3());
+        Planification glouton = Glouton.planifierGlouton(J16, ouvertes, techs, Map.of());
+        Planification amelioree = RechercheLocale.ameliorer(glouton, techs, Map.of());
+
+        assertEquals(74, amelioree.getValeurTotale());
+        assertEquals(Map.of(6, "Samir", 8, "Walid", 7, "Hela", 5, "Hela"), affectationsParId(amelioree));
+        assertEquals(Set.of(9),amelioree.getNonAffectees().stream().map(Demande::getId).collect(Collectors.toSet()));
+    }
+
+    @Test
+    void rechercheLocaleNeDegradeJamais() {
+        Demande d5 = d5();
+        d5.setPriorite(Priorite.CRITIQUE);
+        List<Demande> ouvertes = List.of(d5, d9(), d2(), d3());
+        Planification glouton = Glouton.planifierGlouton(J17, ouvertes, techs, Map.of());
+
+        Planification amelioree = RechercheLocale.ameliorer(glouton, techs, Map.of());
+
+        assertEquals(86, glouton.getValeurTotale());
+        assertEquals(86, amelioree.getValeurTotale());   
+    }
+
+    @Test
+    void rechercheLocaleRespecteLesContraintes() {
+        List<Demande> ouvertes = List.of(d5(), d6(), d7(), d8(), d9());
+        Planification glouton = Glouton.planifierGlouton(J16, ouvertes, techs, Map.of());
+        Planification amelioree = RechercheLocale.ameliorer(glouton, techs, Map.of());
+
+        Map<String, Integer> charges = new HashMap<>();
+        for (Affectation a : amelioree.getAffectations()) {
+            assertTrue(a.technicien().aCompetence(a.demande().getCategorie()));
+            charges.merge(a.technicien().getPrenom(), a.demande().getDuree(), Integer::sum);
+        }
+        charges.values().forEach(c -> assertTrue(c <= 8));
     }
 }
