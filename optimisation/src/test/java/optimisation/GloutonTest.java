@@ -4,7 +4,7 @@ import optimisation.algo.Comparaison;
 import optimisation.modele.ComparaisonResultat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -22,9 +22,13 @@ import optimisation.modele.Planification;
 import optimisation.modele.Priorite;
 import optimisation.modele.Technicien;
 
+import optimisation.algo.RechercheLocale;
+
 class GloutonTest {
 
     private static final LocalDate J16 = LocalDate.of(2026, 11, 16);
+    private static final LocalDate J17 = LocalDate.of(2026, 11, 17);
+    private static final LocalDate J23 = LocalDate.of(2026, 11, 23);
 
     private final Technicien samir = new Technicien(1, "Samir", Set.of(Categorie.RESEAU, Categorie.MATERIEL), Set.of());
     private final Technicien hela  = new Technicien(2, "Hela",  Set.of(Categorie.MATERIEL, Categorie.LOGICIEL), Set.of());
@@ -87,5 +91,77 @@ class GloutonTest {
         assertEquals(Set.of(5, 7, 9, 8), c.ordreArrivee().getAffectations().stream()
                 .map(a -> a.demande().getId()).collect(Collectors.toSet()));
         assertEquals(12, c.gain());
+    }
+    
+    @Test
+    void scenario7ReOptimisation() {
+        Demande d5 = d5();
+        d5.setPriorite(Priorite.CRITIQUE);   
+        List<Demande> ouvertes = List.of(d5, d9(), d2(), d3());
+        Planification p = Glouton.planifierGlouton(J17, ouvertes, techs, Map.of());
+        assertEquals(86, p.getValeurTotale());                              
+        assertEquals(Map.of(5, "Hela", 9, "Samir"), affectationsParId(p));
+        assertTrue(p.getNonAffectees().isEmpty());
+    }
+
+    @Test
+    void technicienIndisponibleNeRecoitRien() {
+        Technicien helaAbsente = new Technicien(2, "Hela",Set.of(Categorie.MATERIEL, Categorie.LOGICIEL), Set.of(J23));
+        Planification p = Glouton.planifierGlouton(J23, List.of(d3()),List.of(helaAbsente), Map.of());
+        assertTrue(p.getAffectations().isEmpty());
+        assertEquals(1, p.getNonAffectees().size());                        
+    }
+
+    @Test
+    void capaciteJournaliereRespectee() {
+        Map<Technicien, Integer> charge = Map.of(samir, 6);                 
+        Planification p = Glouton.planifierGlouton(J23, List.of(d2()), techs, charge);
+        assertTrue(p.getAffectations().isEmpty());
+        assertEquals(1, p.getNonAffectees().size());
+    }
+
+    @Test
+    void capaciteExactementAtteinteAcceptee() {
+        Map<Technicien, Integer> charge = Map.of(samir, 6);
+        Demande reseau2h = new Demande(10, Categorie.RESEAU, Priorite.NORMALE, 2, LocalDate.of(2026, 11, 20));
+        Planification p = Glouton.planifierGlouton(J23, List.of(reseau2h), techs, charge);
+        assertEquals(Map.of(10, "Samir"), affectationsParId(p));
+    }
+    @Test
+    void scenario5RechercheLocaleAtteint74() {
+        List<Demande> ouvertes = List.of(d5(), d6(), d7(), d8(), d9(), d2(), d3());
+        Planification glouton = Glouton.planifierGlouton(J16, ouvertes, techs, Map.of());
+        Planification amelioree = RechercheLocale.ameliorer(glouton, techs, Map.of());
+
+        assertEquals(74, amelioree.getValeurTotale());
+        assertEquals(Map.of(6, "Samir", 8, "Walid", 7, "Hela", 5, "Hela"), affectationsParId(amelioree));
+        assertEquals(Set.of(9),amelioree.getNonAffectees().stream().map(Demande::getId).collect(Collectors.toSet()));
+    }
+
+    @Test
+    void rechercheLocaleNeDegradeJamais() {
+        Demande d5 = d5();
+        d5.setPriorite(Priorite.CRITIQUE);
+        List<Demande> ouvertes = List.of(d5, d9(), d2(), d3());
+        Planification glouton = Glouton.planifierGlouton(J17, ouvertes, techs, Map.of());
+
+        Planification amelioree = RechercheLocale.ameliorer(glouton, techs, Map.of());
+
+        assertEquals(86, glouton.getValeurTotale());
+        assertEquals(86, amelioree.getValeurTotale());   
+    }
+
+    @Test
+    void rechercheLocaleRespecteLesContraintes() {
+        List<Demande> ouvertes = List.of(d5(), d6(), d7(), d8(), d9());
+        Planification glouton = Glouton.planifierGlouton(J16, ouvertes, techs, Map.of());
+        Planification amelioree = RechercheLocale.ameliorer(glouton, techs, Map.of());
+
+        Map<String, Integer> charges = new HashMap<>();
+        for (Affectation a : amelioree.getAffectations()) {
+            assertTrue(a.technicien().aCompetence(a.demande().getCategorie()));
+            charges.merge(a.technicien().getPrenom(), a.demande().getDuree(), Integer::sum);
+        }
+        charges.values().forEach(c -> assertTrue(c <= 8));
     }
 }
