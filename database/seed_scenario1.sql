@@ -7,14 +7,15 @@ INSERT IGNORE INTO competences (libelle) VALUES
     ('materiel'),
     ('logiciel');
 
+-- Local dev seed passwords: see README / local dev docs (pattern <firstname>@2026).
 INSERT INTO utilisateurs (nom_complet, identifiant_connexion, mot_de_passe_hash, role) VALUES
-    ('Mehdi', 'mehdi@maintenance.local', '$2y$10$d45irCiz7yEY9k2oLGNbD.vXC7TKVne63hMrgyZqt42Ny5DQl.nUm', 'responsable_maintenance'),
-    ('Samir', 'samir@maintenance.local', '$2y$10$VckEAiAvoGYEdm.lAhIv5eb6Mta3DRrxo8QqR3PU065iXuEl8MRrS', 'technicien'),
-    ('Hela',  'hela@maintenance.local',  '$2y$10$sE6Q4FpBw2DKf2JhY4p7seHteYqv9ngtgP2J2NfEn/JiQS1PtHYRi',  'technicien'),
-    ('Walid', 'walid@maintenance.local', '$2y$10$jEq92kI0NAulqa47E4Wyv.nZCA7R/RxumouwPriB5yx6U4FzJwKta', 'technicien'),
-    ('Rania', 'rania@maintenance.local', '$2y$10$NLUJlCm2K/qpfjSDjh4qU.bmrgA7e4FAP9C.605EP9A1RYo/6byva', 'demandeur'),
-    ('Anis',  'anis@maintenance.local',  '$2y$10$bYxx5EtaeF/00/tlbvWC0.UQK7TjdDwEyo1ewaaJnGDiIvQrXLejq',  'demandeur'),
-    ('Sarra', 'sarra@maintenance.local', '$2y$10$YsN6wRVto013SnSZSrkAPOTTO8ktUFxty/wyvQC8nY8QFrLRN2o4m', 'demandeur');
+    ('Mehdi', 'mehdi@maintenance.local', '$2a$10$bDJXJHTW60hdvuq62lSD.O3jOJ8HSRVr84LxRyUfDuwX2dVvTrT6.', 'responsable_maintenance'),
+    ('Samir', 'samir@maintenance.local', '$2a$10$dpFkMRGLOd9ZlltwYY0mP.Ef6rsm6E1EVu03kBB5pa1JOu5CX59d2', 'technicien'),
+    ('Hela',  'hela@maintenance.local',  '$2a$10$TbUpompJREk.gKfmVEKJI.5fBEcxS0MkbpmdS6IVYYCovfpxYx1Qu',  'technicien'),
+    ('Walid', 'walid@maintenance.local', '$2a$10$EDh3A7LbArtFEV5bsjV0wOHgo4RjLiZzSxT0YNKmVSEz7KNr/JX7K', 'technicien'),
+    ('Rania', 'rania@maintenance.local', '$2a$10$wqSGt7Pp62/.rr7EvCi4quFtFtr5w3RbdPD9dNlSBSm036MJPlpb.', 'demandeur'),
+    ('Anis',  'anis@maintenance.local',  '$2a$10$4zIKM9Rb5QXivndEb7rt4eY2yCFl8Bp9yl6X2v3X2Xens5cCFZ7PK',  'demandeur'),
+    ('Sarra', 'sarra@maintenance.local', '$2a$10$j47aieOeEhx0IhmRRQIV0eYoSQutGfGkwSOf3gzSRIAerVcE7lB7m', 'demandeur');
 
 --    Samir : reseau, materiel
 --    Hela  : materiel, logiciel
