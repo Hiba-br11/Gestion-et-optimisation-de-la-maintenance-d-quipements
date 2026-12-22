@@ -7,14 +7,15 @@ INSERT INTO technicien (id, prenom) VALUES
     (3, 'Hela'),
     (4, 'Walid');
 
+-- Local dev seed passwords: see README / local dev docs (pattern <firstname>@2026).
 INSERT INTO utilisateur (id, nom_complet, identifiant_connexion, mot_de_passe_hash, role, technicien_id) VALUES
-    (1, 'Mehdi', 'mehdi@maintenance.local', '$2y$10$d45irCiz7yEY9k2oLGNbD.vXC7TKVne63hMrgyZqt42Ny5DQl.nUm', 'responsable_maintenance', NULL),
-    (2, 'Samir', 'samir@maintenance.local', '$2y$10$VckEAiAvoGYEdm.lAhIv5eb6Mta3DRrxo8QqR3PU065iXuEl8MRrS', 'technicien', 2),
-    (3, 'Hela', 'hela@maintenance.local', '$2y$10$sE6Q4FpBw2DKf2JhY4p7seHteYqv9ngtgP2J2NfEn/JiQS1PtHYRi', 'technicien', 3),
-    (4, 'Walid', 'walid@maintenance.local', '$2y$10$jEq92kI0NAulqa47E4Wyv.nZCA7R/RxumouwPriB5yx6U4FzJwKta', 'technicien', 4),
-    (5, 'Rania', 'rania@maintenance.local', '$2y$10$NLUJlCm2K/qpfjSDjh4qU.bmrgA7e4FAP9C.605EP9A1RYo/6byva', 'demandeur', NULL),
-    (6, 'Anis', 'anis@maintenance.local', '$2y$10$bYxx5EtaeF/00/tlbvWC0.UQK7TjdDwEyo1ewaaJnGDiIvQrXLejq', 'demandeur', NULL),
-    (7, 'Sarra', 'sarra@maintenance.local', '$2y$10$YsN6wRVto013SnSZSrkAPOTTO8ktUFxty/wyvQC8nY8QFrLRN2o4m', 'demandeur', NULL);
+    (1, 'Mehdi', 'mehdi@maintenance.local', '$2a$10$bDJXJHTW60hdvuq62lSD.O3jOJ8HSRVr84LxRyUfDuwX2dVvTrT6.', 'responsable_maintenance', NULL),
+    (2, 'Samir', 'samir@maintenance.local', '$2a$10$dpFkMRGLOd9ZlltwYY0mP.Ef6rsm6E1EVu03kBB5pa1JOu5CX59d2', 'technicien', 2),
+    (3, 'Hela', 'hela@maintenance.local', '$2a$10$TbUpompJREk.gKfmVEKJI.5fBEcxS0MkbpmdS6IVYYCovfpxYx1Qu', 'technicien', 3),
+    (4, 'Walid', 'walid@maintenance.local', '$2a$10$EDh3A7LbArtFEV5bsjV0wOHgo4RjLiZzSxT0YNKmVSEz7KNr/JX7K', 'technicien', 4),
+    (5, 'Rania', 'rania@maintenance.local', '$2a$10$wqSGt7Pp62/.rr7EvCi4quFtFtr5w3RbdPD9dNlSBSm036MJPlpb.', 'demandeur', NULL),
+    (6, 'Anis', 'anis@maintenance.local', '$2a$10$4zIKM9Rb5QXivndEb7rt4eY2yCFl8Bp9yl6X2v3X2Xens5cCFZ7PK', 'demandeur', NULL),
+    (7, 'Sarra', 'sarra@maintenance.local', '$2a$10$j47aieOeEhx0IhmRRQIV0eYoSQutGfGkwSOf3gzSRIAerVcE7lB7m', 'demandeur', NULL);
 
 INSERT INTO technicien_competence (technicien_id, competence) VALUES
     (2, 'RESEAU'),
