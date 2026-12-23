@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demandes | Maint-IT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+
+<body class="app" data-role="RESPONSABLE"
+      data-page="demandes" data-title="Demandes">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-main">
+
+        <header class="topbar" id="topbar"></header>
+
+        <main class="content">
+
+            <div class="page-head">
+                <p>Consulter et gérer les demandes de maintenance des équipements.</p>
+
+                <button type="button" class="btn btn-primary" id="addBtn">
+                    Ajouter une demande
+                </button>
+            </div>
+
+            <div class="banner banner--error"
+                 id="banner" role="alert" hidden></div>
+
+            <div class="banner banner--success"
+                 id="flash" role="status" hidden></div>
+
+            <section class="card">
+
+                <!-- RECHERCHE ET FILTRES -->
+                <div class="toolbar">
+
+                    <div class="search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search" id="searchInput"
+                               placeholder="Rechercher une demande"
+                               aria-label="Rechercher une demande">
+                    </div>
+
+                    <div class="field">
+                        <select id="statutFilter" aria-label="Filtrer par statut">
+                            <option value="">Tous les statuts</option>
+                            <option value="OUVERTE">Ouverte</option>
+                            <option value="ASSIGNEE">Assignée</option>
+                            <option value="EN_COURS">En cours</option>
+                            <option value="TERMINEE">Terminée</option>
+                            <option value="ANNULEE">Annulée</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <select id="prioriteFilter" aria-label="Filtrer par priorité">
+                            <option value="">Toutes les priorités</option>
+                            <option value="CRITIQUE">Critique</option>
+                            <option value="HAUTE">Haute</option>
+                            <option value="NORMALE">Normale</option>
+                            <option value="BASSE">Basse</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <select id="categorieFilter" aria-label="Filtrer par catégorie">
+                            <option value="">Toutes les catégories</option>
+                            <option value="RESEAU">Réseau</option>
+                            <option value="MATERIEL">Matériel</option>
+                            <option value="LOGICIEL">Logiciel</option>
+                        </select>
+                    </div>
+
+                    <span class="count" id="countInfo"></span>
+
+                </div>
+
+                <!-- LISTE DES DEMANDES -->
+                <div class="table-wrap">
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Équipement</th>
+                                <th>Demandeur</th>
+                                <th>Technicien</th>
+                                <th>Catégorie</th>
+                                <th>Priorité</th>
+                                <th>Durée estimée</th>
+                                <th>Date de signalement</th>
+                                <th>Statut</th>
+                                <th class="col-actions">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div id="stateBox"></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- AJOUT D'UNE DEMANDE -->
+    <dialog class="modal" id="formDialog" aria-labelledby="formTitle">
+
+        <form id="demandeForm" novalidate>
+
+            <h2 id="formTitle">Ajouter une demande</h2>
+
+            <div class="field">
+                <label for="equipementId">Équipement</label>
+                <select id="equipementId">
+                    <option value="">Choisir un équipement</option>
+                </select>
+                <p class="field-error" id="equipementError" hidden></p>
+            </div>
+
+            <div class="field">
+                <label for="categorie">Catégorie</label>
+                <select id="categorie">
+                    <option value="">Choisir une catégorie</option>
+                    <option value="RESEAU">Réseau</option>
+                    <option value="MATERIEL">Matériel</option>
+                    <option value="LOGICIEL">Logiciel</option>
+                </select>
+                <p class="field-error" id="categorieError" hidden></p>
+            </div>
+
+            <div class="field">
+                <label for="priorite">Priorité</label>
+                <select id="priorite">
+                    <option value="">Choisir une priorité</option>
+                    <option value="CRITIQUE">Critique</option>
+                    <option value="HAUTE">Haute</option>
+                    <option value="NORMALE">Normale</option>
+                    <option value="BASSE">Basse</option>
+                </select>
+                <p class="field-error" id="prioriteError" hidden></p>
+            </div>
+
+            <div class="field">
+                <label for="dureeEstimee">Durée estimée (heures)</label>
+                <input type="number" id="dureeEstimee"
+                       min="0.5" step="0.5" placeholder="Ex. : 2">
+                <p class="field-error" id="dureeError" hidden></p>
+            </div>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close>
+                    Annuler
+                </button>
+                <button type="submit" class="btn btn-primary" id="saveBtn">
+                    Enregistrer
+                </button>
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- TERMINER UNE INTERVENTION -->
+    <dialog class="modal" id="terminerDialog" aria-labelledby="terminerTitle">
+
+        <form id="terminerForm" novalidate>
+
+            <h2 id="terminerTitle">Terminer l'intervention</h2>
+
+            <div class="field">
+                <label for="causePanne">Cause de la panne</label>
+                <input type="text" id="causePanne"
+                       placeholder="Ex. : Câble réseau défectueux">
+            </div>
+
+            <div class="field">
+                <label for="actionRealisee">Action réalisée</label>
+                <textarea id="actionRealisee" rows="3"
+                          placeholder="Décrire l'intervention réalisée"></textarea>
+            </div>
+
+            <div class="field">
+                <label for="dureeReelle">Durée réelle (heures)</label>
+                <input type="number" id="dureeReelle"
+                       min="0.5" step="0.5" placeholder="Ex. : 3">
+            </div>
+
+            <p class="form-error" id="terminerError" role="alert" hidden></p>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close>
+                    Fermer
+                </button>
+                <button type="submit" class="btn btn-primary" id="confirmTerminerBtn">
+                    Terminer
+                </button>
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- ANNULATION D'UNE DEMANDE -->
+    <dialog class="modal" id="annulerDialog" aria-labelledby="annulerTitle">
+
+        <h2 id="annulerTitle">Annuler cette demande ?</h2>
+
+        <p id="annulerText"></p>
+
+        <p class="form-error" id="annulerError" role="alert" hidden></p>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-close>
+                Fermer
+            </button>
+
+            <button type="button" class="btn btn-danger" id="confirmAnnulerBtn">
+                Confirmer l'annulation
+            </button>
+        </div>
+
+    </dialog>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/demandes.js"></script>
+
+</body>
+</html>

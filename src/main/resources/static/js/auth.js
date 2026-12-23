@@ -14,6 +14,15 @@ const root = document.documentElement;
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Accepte RESPONSABLE, responsable_maintenance, Technicien, demandeur, etc.
+function normaliserRole(valeur) {
+    const r = String(valeur || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase().replace(/[\s-]+/g, "_");
+
+    if (r.startsWith("RESPONSABLE")) return "RESPONSABLE";
+    return r;
+}
+
 // ---- Thème clair / sombre (même réglage que la page d'accueil) ----
 function appliquerTheme(theme) {
     root.dataset.theme = theme;
@@ -144,12 +153,20 @@ if (loginForm) {
                 throw new Error("HTTP " + reponse.status);
             }
 
-            const { role } = await reponse.json();
+            const donnees = await reponse.json();
+            const role = normaliserRole(donnees.role);
             const page = PAGES_PAR_ROLE[role];
 
             if (!page) {
-                throw new Error("Rôle inconnu : " + role);
+                throw new Error("Rôle inconnu : " + donnees.role);
             }
+
+            // Mémorise le rôle pour les pages internes (menu et accès)
+            sessionStorage.setItem("maintit_user", JSON.stringify({
+                ...donnees,
+                role: role,
+                email: $("email").value.trim()
+            }));
 
             window.location.href = page;
 
@@ -175,13 +192,11 @@ const registerForm = $("registerForm");
 if (registerForm) {
 
     function validerInscription() {
-        const nom = $("nom").value.trim();
         const prenom = $("prenom").value.trim();
         const email = $("email").value.trim();
         const mdp = $("password").value;
         const confirmation = $("confirmPassword").value;
 
-        if (!nom) return signaler("nom", "Saisissez votre nom.");
         if (!prenom) return signaler("prenom", "Saisissez votre prénom.");
         if (!email) return signaler("email", "Saisissez votre adresse e-mail.");
         if (!REGEX_EMAIL.test(email)) return signaler("email", "Cette adresse e-mail n’est pas valide.");
@@ -208,11 +223,9 @@ if (registerForm) {
                 headers: { "Content-Type": "application/json" },
                 credentials: "same-origin",
                 body: JSON.stringify({
-                    nom: $("nom").value.trim(),
                     prenom: $("prenom").value.trim(),
                     email: $("email").value.trim(),
-                    motDePasse: $("password").value,
-                    role: "DEMANDEUR"
+                    motDePasse: $("password").value
                 })
             });
 

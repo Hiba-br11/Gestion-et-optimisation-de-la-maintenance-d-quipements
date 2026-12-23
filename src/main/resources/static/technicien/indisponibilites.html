@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes indisponibilités - Maint-IT</title>
+    <link rel="stylesheet" href="/css/app.css">
+
+    <style>
+        .unavailability-panel {
+            max-width: 750px;
+            margin-top: 20px;
+        }
+
+        .unavailability-info {
+            background: var(--soft);
+            color: var(--link);
+            padding: 14px;
+            border-left: 4px solid var(--teal);
+            border-radius: 8px;
+            margin: 18px 0;
+        }
+
+        .unavailability-form label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .unavailability-form input,
+        .unavailability-form textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .unavailability-form textarea {
+            resize: vertical;
+        }
+
+        .unavailability-form button {
+            margin-top: 18px;
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--gray);
+            color: white;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body class="app"
+      data-role="TECHNICIEN"
+      data-page="indisponibilites"
+      data-title="Mes indisponibilités">
+
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="app-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="content">
+            <section class="card unavailability-panel">
+                <h2>Déclarer une indisponibilité</h2>
+                <p>
+                    Signalez les jours où vous ne pourrez pas effectuer
+                    d'interventions.
+                </p>
+
+                <div class="unavailability-info">
+                    L'enregistrement est en attente de vérification
+                    de la route exacte du contrôleur des techniciens.
+                </div>
+
+                <form class="unavailability-form">
+                    <label for="date">Date d'indisponibilité</label>
+                    <input type="date" id="date" required>
+
+                    <label for="motif">Motif</label>
+                    <textarea id="motif" rows="4"
+                        placeholder="Précisez le motif de votre indisponibilité..."></textarea>
+
+                    <button type="button" disabled>
+                        Déclarer l'indisponibilité
+                    </button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techniciens | Maint-IT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+
+<body class="app" data-role="RESPONSABLE" data-page="techniciens" data-title="Techniciens">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-main">
+
+        <header class="topbar" id="topbar"></header>
+
+        <main class="content">
+
+            <div class="page-head">
+                <p>Les techniciens, leurs compétences et leurs jours d'indisponibilité (congé, formation).</p>
+                <button type="button" class="btn btn-primary" id="addBtn">Ajouter un technicien</button>
+            </div>
+
+            <div class="banner banner--error" id="banner" role="alert" hidden></div>
+            <div class="banner banner--success" id="flash" role="status" hidden></div>
+
+            <section class="card">
+
+                <div class="toolbar">
+                    <div class="search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search" id="searchInput"
+                               placeholder="Rechercher par prénom"
+                               aria-label="Rechercher un technicien">
+                    </div>
+
+                    <div class="field" style="min-width: 190px;">
+                        <select id="competenceFilter" aria-label="Filtrer par compétence">
+                            <option value="">Toutes les compétences</option>
+                            <option value="RESEAU">Réseau</option>
+                            <option value="MATERIEL">Matériel</option>
+                            <option value="LOGICIEL">Logiciel</option>
+                        </select>
+                    </div>
+
+                    <span class="count" id="countInfo"></span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Prénom</th>
+                                <th>Compétences</th>
+                                <th>Indisponibilités</th>
+                                <th class="col-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="stateBox"></div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- AJOUT / MODIFICATION -->
+    <dialog class="modal" id="formDialog" aria-labelledby="formTitle">
+        <form id="techForm" novalidate>
+            <h2 id="formTitle">Ajouter un technicien</h2>
+
+            <div class="field">
+                <label for="prenom">Prénom</label>
+                <input type="text" id="prenom" maxlength="100" autocomplete="off"
+                       placeholder="Ex. : Samir">
+                <p class="field-error" id="prenomError" hidden></p>
+            </div>
+
+            <fieldset class="check-group">
+                <legend>Compétences</legend>
+                <label class="check"><input type="checkbox" name="competence" value="RESEAU"> Réseau</label>
+                <label class="check"><input type="checkbox" name="competence" value="MATERIEL"> Matériel</label>
+                <label class="check"><input type="checkbox" name="competence" value="LOGICIEL"> Logiciel</label>
+                <p class="field-error" id="competencesError" hidden></p>
+            </fieldset>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+                <button type="submit" class="btn btn-primary" id="saveBtn">Enregistrer</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- INDISPONIBILITES -->
+    <dialog class="modal modal--wide" id="indispoDialog" aria-labelledby="indispoTitle">
+        <h2 id="indispoTitle">Indisponibilités</h2>
+        <p class="muted" id="indispoSub"></p>
+
+        <ul class="indispo-list" id="indispoList"></ul>
+        <div id="indispoEmpty" class="state" hidden>
+            <strong>Aucun jour d'indisponibilité</strong>
+            Ce technicien peut recevoir des interventions tous les jours.
+        </div>
+
+        <form id="indispoForm" class="inline-form" novalidate>
+            <div class="field">
+                <label for="indispoDate">Date</label>
+                <input type="date" id="indispoDate">
+            </div>
+            <div class="field">
+                <label for="indispoMotif">Motif (facultatif)</label>
+                <input type="text" id="indispoMotif" maxlength="100" autocomplete="off"
+                       placeholder="Congé, formation…">
+            </div>
+            <button type="submit" class="btn btn-primary" id="indispoAddBtn">Ajouter</button>
+        </form>
+
+        <p class="form-error" id="indispoError" role="alert" hidden></p>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-close>Fermer</button>
+        </div>
+    </dialog>
+
+    <!-- SUPPRESSION -->
+    <dialog class="modal" id="deleteDialog" aria-labelledby="deleteTitle">
+        <h2 id="deleteTitle">Supprimer ce technicien ?</h2>
+        <p id="deleteText"></p>
+        <p class="form-error" id="deleteError" role="alert" hidden></p>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Supprimer</button>
+        </div>
+    </dialog>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/techniciens.js"></script>
+
+</body>
+</html>

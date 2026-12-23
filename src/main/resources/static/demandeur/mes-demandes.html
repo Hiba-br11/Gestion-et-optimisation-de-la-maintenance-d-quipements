@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Mes demandes | Maint-IT</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #243047;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #172b4d;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        header {
+            background: white;
+            padding: 22px 35px;
+            box-shadow: 0 2px 8px #00000010;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000008;
+        }
+
+        .card p {
+            color: #64748b;
+        }
+
+        .card h2 {
+            font-size: 30px;
+            margin-bottom: 0;
+        }
+
+        .table-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .badge {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .OUVERTE {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .ASSIGNEE {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .EN_COURS {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .TERMINEE {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .ANNULEE {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .cancel {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .cancel:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        #message {
+            padding: 20px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- MENU DEMANDEUR -->
+
+    <aside class="sidebar">
+
+        <h2>Maint-IT</h2>
+
+        <a href="/demandeur/mes-demandes.html"
+           class="active">
+            📋 Mes demandes
+        </a>
+
+        <a href="/demandeur/nouvelle-demande.html">
+            ➕ Nouvelle demande
+        </a>
+
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+
+    <div class="main">
+
+        <header>
+            Espace Demandeur
+        </header>
+
+        <div class="content">
+
+            <div class="top">
+
+                <div>
+                    <h1>Mes demandes</h1>
+
+                    <p class="subtitle">
+                        Consultez et suivez vos demandes
+                        de maintenance.
+                    </p>
+                </div>
+
+                <a href="/demandeur/nouvelle-demande.html"
+                   class="btn">
+                    + Nouvelle demande
+                </a>
+
+            </div>
+
+            <!-- STATISTIQUES -->
+
+            <div class="stats">
+
+                <div class="card">
+                    <p>Total demandes</p>
+                    <h2 id="total">-</h2>
+                </div>
+
+                <div class="card">
+                    <p>Ouvertes</p>
+                    <h2 id="ouvertes">-</h2>
+                </div>
+
+                <div class="card">
+                    <p>En cours</p>
+                    <h2 id="encours">-</h2>
+                </div>
+
+                <div class="card">
+                    <p>Terminées</p>
+                    <h2 id="terminees">-</h2>
+                </div>
+
+            </div>
+
+            <!-- TABLEAU -->
+
+            <div class="table-box">
+
+                <div class="filters">
+
+                    <input
+                        type="text"
+                        id="recherche"
+                        placeholder="Rechercher une demande..."
+                        oninput="afficherDemandes()">
+
+                    <select
+                        id="filtreStatut"
+                        onchange="afficherDemandes()">
+
+                        <option value="">
+                            Tous les statuts
+                        </option>
+
+                        <option value="OUVERTE">
+                            Ouverte
+                        </option>
+
+                        <option value="ASSIGNEE">
+                            Assignée
+                        </option>
+
+                        <option value="EN_COURS">
+                            En cours
+                        </option>
+
+                        <option value="TERMINEE">
+                            Terminée
+                        </option>
+
+                        <option value="ANNULEE">
+                            Annulée
+                        </option>
+
+                    </select>
+
+                    <button class="btn"
+                            onclick="chargerDemandes()">
+                        Actualiser
+                    </button>
+
+                </div>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Équipement</th>
+                            <th>Catégorie</th>
+                            <th>Priorité</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tableDemandes">
+                    </tbody>
+
+                </table>
+
+                <p id="message">
+                    Chargement des demandes...
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    /*
+      API PROVISOIRE À CONFIRMER AVEC OMAR :
+
+      GET /api/demandes/mes-demandes
+
+      Réponse attendue :
+      [
+        {
+          "id": 1,
+          "equipement": {
+            "designation": "Imprimante"
+          },
+          "categorie": "MATERIEL",
+          "priorite": "NORMALE",
+          "dateSignalement": "2026-11-09",
+          "statut": "OUVERTE"
+        }
+      ]
+
+      POST /api/demandes/{id}/annuler
+
+      Le backend doit vérifier que le demandeur
+      consulte uniquement ses propres demandes.
+    */
+
+    const API = "/api/demandes/mes-demandes";
+
+    let demandes = [];
+
+    function normaliser(statut) {
+        return String(statut || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toUpperCase()
+            .replace(/[\s-]+/g, "_");
+    }
+
+    function creerCellule(ligne, valeur) {
+        const cellule = document.createElement("td");
+        cellule.textContent = valeur ?? "-";
+        ligne.appendChild(cellule);
+        return cellule;
+    }
+
+    async function chargerDemandes() {
+
+        const message =
+            document.getElementById("message");
+
+        message.style.display = "block";
+        message.textContent = "Chargement des demandes...";
+
+        try {
+
+            const reponse = await fetch(API, {
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (!reponse.ok) {
+                throw new Error("HTTP " + reponse.status);
+            }
+
+            const donnees = await reponse.json();
+
+            const liste = Array.isArray(donnees)
+                ? donnees
+                : donnees.content;
+
+            if (!Array.isArray(liste)) {
+                throw new Error("Format API incorrect");
+            }
+
+            demandes = liste;
+
+            afficherDemandes();
+            actualiserStatistiques();
+
+        } catch (erreur) {
+
+            demandes = [];
+
+            document.getElementById(
+                "tableDemandes"
+            ).replaceChildren();
+
+            ["total", "ouvertes", "encours", "terminees"]
+                .forEach(id => {
+                    document.getElementById(id)
+                        .textContent = "-";
+                });
+
+            message.style.display = "block";
+
+            message.textContent =
+                "Les demandes ne sont pas encore disponibles. " +
+                "Vérifiez l'API avec Omar. (" +
+                erreur.message + ")";
+        }
+    }
+
+    function actualiserStatistiques() {
+
+        document.getElementById("total")
+            .textContent = demandes.length;
+
+        document.getElementById("ouvertes")
+            .textContent = demandes.filter(
+                d => normaliser(d.statut) === "OUVERTE"
+            ).length;
+
+        document.getElementById("encours")
+            .textContent = demandes.filter(
+                d => normaliser(d.statut) === "EN_COURS"
+            ).length;
+
+        document.getElementById("terminees")
+            .textContent = demandes.filter(
+                d => normaliser(d.statut) === "TERMINEE"
+            ).length;
+    }
+
+    function afficherDemandes() {
+
+        const tableau =
+            document.getElementById("tableDemandes");
+
+        const recherche =
+            document.getElementById("recherche")
+                .value.toLowerCase();
+
+        const filtre =
+            document.getElementById("filtreStatut").value;
+
+        tableau.replaceChildren();
+
+        const resultat = demandes.filter(d => {
+
+            const equipement =
+                d.equipement?.designation ||
+                d.equipementDesignation ||
+                "";
+
+            const contenu = [
+                d.id,
+                equipement,
+                d.description,
+                d.categorie
+            ].join(" ").toLowerCase();
+
+            const statut = normaliser(d.statut);
+
+            return contenu.includes(recherche)
+                && (!filtre || statut === filtre);
+        });
+
+        resultat.forEach(d => {
+
+            const ligne = document.createElement("tr");
+
+            creerCellule(ligne, d.id);
+
+            creerCellule(
+                ligne,
+                d.equipement?.designation ||
+                d.equipementDesignation ||
+                "-"
+            );
+
+            creerCellule(ligne, d.categorie);
+            creerCellule(ligne, d.priorite);
+            creerCellule(ligne, d.dateSignalement);
+
+            const statut = normaliser(d.statut);
+
+            const celluleStatut =
+                document.createElement("td");
+
+            const badge =
+                document.createElement("span");
+
+            badge.className = "badge " + statut;
+
+            badge.textContent = {
+                OUVERTE: "Ouverte",
+                ASSIGNEE: "Assignée",
+                EN_COURS: "En cours",
+                TERMINEE: "Terminée",
+                ANNULEE: "Annulée"
+            }[statut] || d.statut || "-";
+
+            celluleStatut.appendChild(badge);
+            ligne.appendChild(celluleStatut);
+
+            const celluleAction =
+                document.createElement("td");
+
+            if (
+                statut === "OUVERTE" ||
+                statut === "ASSIGNEE"
+            ) {
+
+                const bouton =
+                    document.createElement("button");
+
+                bouton.className = "cancel";
+                bouton.textContent = "Annuler";
+
+                bouton.onclick = () =>
+                    annulerDemande(d.id, bouton);
+
+                celluleAction.appendChild(bouton);
+
+            } else {
+                celluleAction.textContent = "-";
+            }
+
+            ligne.appendChild(celluleAction);
+            tableau.appendChild(ligne);
+
+        });
+
+        const message =
+            document.getElementById("message");
+
+        message.style.display =
+            resultat.length ? "none" : "block";
+
+        message.textContent =
+            demandes.length === 0
+                ? "Vous n'avez pas encore de demandes."
+                : "Aucune demande ne correspond à votre recherche.";
+    }
+
+    async function annulerDemande(id, bouton) {
+
+        if (!confirm(
+            "Voulez-vous annuler la demande #" + id + " ?"
+        )) {
+            return;
+        }
+
+        bouton.disabled = true;
+
+        try {
+
+            const reponse = await fetch(
+                "/api/demandes/" +
+                encodeURIComponent(id) +
+                "/annuler",
+                {
+                    method: "POST",
+                    credentials: "same-origin"
+                }
+            );
+
+            if (!reponse.ok) {
+                throw new Error("HTTP " + reponse.status);
+            }
+
+            await chargerDemandes();
+
+        } catch (erreur) {
+
+            alert(
+                "Annulation impossible : " +
+                erreur.message +
+                ". Vérifiez l'API et les autorisations."
+            );
+
+            bouton.disabled = false;
+        }
+    }
+
+    chargerDemandes();
+
+</script>
+
+</body>
+</html>

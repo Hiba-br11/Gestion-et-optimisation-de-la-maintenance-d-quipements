@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning | Maint-IT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+
+<body class="app" data-role="RESPONSABLE"
+      data-page="planning" data-title="Planning">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-main">
+
+        <header class="topbar" id="topbar"></header>
+
+        <main class="content">
+
+            <div class="page-head">
+                <p>Planifier les interventions et affecter les demandes aux techniciens.</p>
+
+                <button type="button" class="btn btn-primary" id="affecterBtn">
+                    Affecter une demande
+                </button>
+            </div>
+
+            <div class="banner banner--error"
+                 id="banner" role="alert" hidden></div>
+
+            <div class="banner banner--success"
+                 id="flash" role="status" hidden></div>
+
+            <section class="card">
+
+                <div class="toolbar">
+
+                    <div class="search">
+                        <span aria-hidden="true">⌕</span>
+                        <input type="search" id="searchInput"
+                               placeholder="Rechercher une intervention"
+                               aria-label="Rechercher une intervention">
+                    </div>
+
+                    <div class="field">
+                        <select id="technicienFilter"
+                                aria-label="Filtrer par technicien">
+                            <option value="">Tous les techniciens</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <input type="date" id="dateFilter"
+                               aria-label="Filtrer par date">
+                    </div>
+
+                    <span class="count" id="countInfo"></span>
+
+                </div>
+
+                <div class="table-wrap">
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Code demande</th>
+                                <th>Équipement</th>
+                                <th>Technicien</th>
+                                <th>Date planifiée</th>
+                                <th>Durée estimée</th>
+                                <th>Priorité</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div id="stateBox"></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- AFFECTATION D'UNE DEMANDE -->
+    <dialog class="modal" id="affecterDialog"
+            aria-labelledby="affecterTitle">
+
+        <form id="affecterForm" novalidate>
+
+            <h2 id="affecterTitle">Affecter une demande</h2>
+
+            <div class="field">
+                <label for="demandeId">Demande</label>
+                <select id="demandeId">
+                    <option value="">Choisir une demande</option>
+                </select>
+                <p class="field-error" id="demandeError" hidden></p>
+            </div>
+
+            <div class="field">
+                <label for="technicienId">Technicien</label>
+                <select id="technicienId">
+                    <option value="">Choisir un technicien</option>
+                </select>
+                <p class="field-error" id="technicienError" hidden></p>
+            </div>
+
+            <div class="field">
+                <label for="datePlanifiee">Date planifiée</label>
+                <input type="date" id="datePlanifiee">
+                <p class="field-error" id="dateError" hidden></p>
+            </div>
+
+            <p class="form-error" id="formError"
+               role="alert" hidden></p>
+
+            <div class="modal-actions">
+
+                <button type="button" class="btn btn-ghost" data-close>
+                    Annuler
+                </button>
+
+                <button type="submit" class="btn btn-primary"
+                        id="confirmAffectationBtn">
+                    Confirmer l'affectation
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/planning.js"></script>
+
+</body>
+</html>

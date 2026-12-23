@@ -4,7 +4,7 @@ Ce diagramme représente les tables et relations de la base de données pour la 
 
 ```mermaid
 erDiagram
-    utilisateurs {
+    utilisateur {
         int id PK
         varchar nom_complet
         varchar identifiant_connexion UK
@@ -12,7 +12,7 @@ erDiagram
         enum role "demandeur | technicien | responsable_maintenance"
     }
 
-    competences {
+    competence {
         int id PK
         enum libelle UK "reseau | materiel | logiciel"
     }

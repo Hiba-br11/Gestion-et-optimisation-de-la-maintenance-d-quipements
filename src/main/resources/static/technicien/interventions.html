@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mes interventions - Maint-IT</title>
+    <link rel="stylesheet" href="/css/app.css">
+
+    <style>
+        .interventions-panel {
+            margin-top: 20px;
+        }
+
+        .interventions-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .interventions-filters input,
+        .interventions-filters select {
+            min-width: 220px;
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .interventions-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .interventions-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .interventions-table th,
+        .interventions-table td {
+            padding: 13px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .interventions-table th {
+            background: var(--soft);
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .interventions-message {
+            padding: 20px 0;
+            color: var(--muted);
+        }
+
+        .interventions-message.error {
+            color: var(--red);
+        }
+    </style>
+</head>
+
+<body class="app"
+      data-role="TECHNICIEN"
+      data-page="interventions"
+      data-title="Mes interventions">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <!-- Partie principale -->
+    <div class="app-main">
+
+        <!-- En-tête -->
+        <header id="topbar" class="topbar"></header>
+
+        <!-- Contenu -->
+        <main class="content">
+
+            <section class="card interventions-panel">
+
+                <h2>Mes interventions</h2>
+                <p>Consultez les interventions qui vous sont affectées.</p>
+
+                <!-- Filtres -->
+                <div class="interventions-filters">
+
+                    <input
+                        id="recherche"
+                        type="search"
+                        placeholder="Rechercher un code ou équipement"
+                    >
+
+                    <select id="filtreStatut">
+                        <option value="">Tous les statuts</option>
+                        <option value="ASSIGNEE">Assignée</option>
+                        <option value="EN_COURS">En cours</option>
+                        <option value="TERMINEE">Terminée</option>
+                        <option value="ANNULEE">Annulée</option>
+                    </select>
+
+                </div>
+
+                <!-- Message -->
+                <div id="message" class="interventions-message">
+                    Chargement des interventions...
+                </div>
+
+                <!-- Tableau -->
+                <div class="interventions-table-wrap">
+
+                    <table id="table"
+                           class="interventions-table"
+                           hidden>
+
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Équipement</th>
+                                <th>Catégorie</th>
+                                <th>Priorité</th>
+                                <th>Durée</th>
+                                <th>Date prévue</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="liste"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+
+    <script>
+    "use strict";
+
+    (async function () {
+
+        const message = document.getElementById("message");
+        const table = document.getElementById("table");
+        const liste = document.getElementById("liste");
+
+        let demandes = [];
+
+        function afficher() {
+
+            const recherche = document
+                .getElementById("recherche")
+                .value.trim()
+                .toLowerCase();
+
+            const statut = document
+                .getElementById("filtreStatut")
+                .value;
+
+            const resultat = demandes.filter(d => {
+
+                const correspondStatut =
+                    !statut || d.statut === statut;
+
+                const texte =
+                    `${d.code || ""} ${d.equipement || ""}`
+                    .toLowerCase();
+
+                const correspondRecherche =
+                    texte.includes(recherche);
+
+                return correspondStatut && correspondRecherche;
+            });
+
+            liste.innerHTML = "";
+
+            resultat.forEach(d => {
+
+                const tr = document.createElement("tr");
+
+                const valeurs = [
+                    d.code || `D${d.id}`,
+                    d.equipement || "—",
+                    d.categorie || "—",
+                    d.priorite || "—",
+                    d.dureeEstimee != null
+                        ? `${d.dureeEstimee} h`
+                        : "—",
+                    d.datePlanifiee || "—",
+                    d.statut || "—"
+                ];
+
+                valeurs.forEach(valeur => {
+
+                    const td = document.createElement("td");
+                    td.textContent = valeur;
+
+                    tr.appendChild(td);
+                });
+
+                liste.appendChild(tr);
+            });
+
+            table.hidden = resultat.length === 0;
+            message.hidden = resultat.length !== 0;
+
+            if (resultat.length === 0) {
+                message.textContent =
+                    demandes.length === 0
+                        ? "Aucune intervention ne vous est affectée."
+                        : "Aucune intervention ne correspond à votre recherche.";
+            }
+        }
+
+        async function chargerInterventions() {
+
+            try {
+
+                const response = await fetch("/api/demandes", {
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Erreur ${response.status} lors du chargement.`
+                    );
+                }
+
+                demandes = await response.json();
+
+                afficher();
+
+            } catch (e) {
+
+                message.textContent = e.message;
+                message.classList.add("error");
+            }
+        }
+
+        document
+            .getElementById("recherche")
+            .addEventListener("input", afficher);
+
+        document
+            .getElementById("filtreStatut")
+            .addEventListener("change", afficher);
+
+        await chargerInterventions();
+
+    })();
+    </script>
+
+</body>
+</html>

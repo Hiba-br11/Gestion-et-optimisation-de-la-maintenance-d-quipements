@@ -9,7 +9,7 @@ USE maintenance_equipements;
 START TRANSACTION;
 
 -- D1 : Rania signale un problème sur le projecteur (Matériel)
-INSERT INTO demandes (
+INSERT INTO demande (
     code_demande, equipement_id, demandeur_id,
     categorie, priorite, duree_estimee_h, statut, date_signalement
 )
@@ -22,13 +22,13 @@ SELECT
     2,
     'ouverte',
     '2026-11-02'
-FROM equipements e
-JOIN utilisateurs u ON u.identifiant_connexion = 'rania@maintenance.local'
+FROM equipement e
+JOIN utilisateur u ON u.email = 'rania@maintenance.local'
 WHERE e.designation = 'projecteur'
 LIMIT 1;
 
 -- D2 : Anis signale une coupure Wi-Fi (Réseau)
-INSERT INTO demandes (
+INSERT INTO demande (
     code_demande, equipement_id, demandeur_id,
     categorie, priorite, duree_estimee_h, statut, date_signalement
 )
@@ -41,13 +41,13 @@ SELECT
     3,
     'ouverte',
     '2026-11-02'
-FROM equipements e
-JOIN utilisateurs u ON u.identifiant_connexion = 'anis@maintenance.local'
+FROM equipement e
+JOIN utilisateur u ON u.email = 'anis@maintenance.local'
 WHERE e.designation = 'point d''accès wifi'
 LIMIT 1;
 
 -- D3 : Sarra signale un incident logiciel (Logiciel)
-INSERT INTO demandes (
+INSERT INTO demande (
     code_demande, equipement_id, demandeur_id,
     categorie, priorite, duree_estimee_h, statut, date_signalement
 )
@@ -60,13 +60,13 @@ SELECT
     2,
     'ouverte',
     '2026-11-03'
-FROM equipements e
-JOIN utilisateurs u ON u.identifiant_connexion = 'sarra@maintenance.local'
+FROM equipement e
+JOIN utilisateur u ON u.email = 'sarra@maintenance.local'
 WHERE e.designation = 'PC de la scolarité'
 LIMIT 1;
 
 -- D4 : Rania signale un problème sur l'imprimante (Matériel)
-INSERT INTO demandes (
+INSERT INTO demande (
     code_demande, equipement_id, demandeur_id,
     categorie, priorite, duree_estimee_h, statut, date_signalement
 )
@@ -79,13 +79,13 @@ SELECT
     1,
     'ouverte',
     '2026-11-03'
-FROM equipements e
-JOIN utilisateurs u ON u.identifiant_connexion = 'rania@maintenance.local'
+FROM equipement e
+JOIN utilisateur u ON u.email = 'rania@maintenance.local'
 WHERE e.designation = 'imprimante'
 LIMIT 1;
 
 -- D5 : Anis signale un incident sur le serveur de fichiers (Réseau)
-INSERT INTO demandes (
+INSERT INTO demande (
     code_demande, equipement_id, demandeur_id,
     categorie, priorite, duree_estimee_h, statut, date_signalement
 )
@@ -98,8 +98,8 @@ SELECT
     4,
     'ouverte',
     '2026-11-04'
-FROM equipements e
-JOIN utilisateurs u ON u.identifiant_connexion = 'anis@maintenance.local'
+FROM equipement e
+JOIN utilisateur u ON u.email = 'anis@maintenance.local'
 WHERE e.designation = 'serveur de fichiers'
 LIMIT 1;
 

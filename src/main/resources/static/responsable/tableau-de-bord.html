@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord | Maint-IT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+
+<body class="app" data-role="RESPONSABLE" data-page="tableau-de-bord" data-title="Tableau de bord">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-main">
+
+        <header class="topbar" id="topbar"></header>
+
+        <main class="content">
+
+            <div class="page-head">
+                <p id="updateInfo">Chargement des données…</p>
+                <button type="button" class="btn btn-ghost" id="refreshBtn">Actualiser</button>
+            </div>
+
+            <div class="banner banner--error" id="banner" role="alert" hidden></div>
+
+            <!-- INDICATEURS -->
+            <section class="kpi-grid" aria-label="Indicateurs principaux">
+
+                <div class="kpi kpi--blue">
+                    <span class="kpi-icon">✉</span>
+                    <div>
+                        <span class="kpi-label">Demandes au total</span>
+                        <strong class="kpi-value" id="kpiTotal">–</strong>
+                    </div>
+                </div>
+
+                <div class="kpi kpi--red">
+                    <span class="kpi-icon">!</span>
+                    <div>
+                        <span class="kpi-label">Demandes en attente</span>
+                        <strong class="kpi-value" id="kpiAttente">–</strong>
+                    </div>
+                </div>
+
+                <div class="kpi kpi--green">
+                    <span class="kpi-icon">⚙</span>
+                    <div>
+                        <span class="kpi-label">Interventions en cours</span>
+                        <strong class="kpi-value" id="kpiEnCours">–</strong>
+                    </div>
+                </div>
+
+                <div class="kpi kpi--violet">
+                    <span class="kpi-icon">◷</span>
+                    <div>
+                        <span class="kpi-label">Délai moyen de résolution</span>
+                        <strong class="kpi-value" id="kpiDelai">–</strong>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- STATUT ET RESPECT DES DELAIS -->
+            <section class="grid-2">
+
+                <article class="card">
+                    <div class="card-head"><h2>Demandes par statut</h2></div>
+                    <div id="statutBox"></div>
+                </article>
+
+                <article class="card">
+                    <div class="card-head"><h2>Respect des délais</h2></div>
+                    <div id="delaisBox"></div>
+                </article>
+
+            </section>
+
+            <!-- CATEGORIE, PRIORITE, CHARGE -->
+            <section class="grid-3">
+
+                <article class="card">
+                    <div class="card-head"><h2>Par catégorie</h2></div>
+                    <div id="categorieBox"></div>
+                </article>
+
+                <article class="card">
+                    <div class="card-head"><h2>Par priorité</h2></div>
+                    <div id="prioriteBox"></div>
+                </article>
+
+                <article class="card">
+                    <div class="card-head"><h2>Charge par technicien</h2></div>
+                    <div id="chargeBox"></div>
+                </article>
+
+            </section>
+
+            <!-- EQUIPEMENTS ET ATTENTE -->
+            <section class="grid-2">
+
+                <article class="card">
+                    <div class="card-head"><h2>Équipements les plus souvent en panne</h2></div>
+                    <div id="pannesBox"></div>
+                </article>
+
+                <article class="card">
+                    <div class="card-head"><h2>Demandes en attente</h2></div>
+                    <div id="attenteBox"></div>
+                </article>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/dashboard.js"></script>
+
+</body>
+</html>

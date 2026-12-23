@@ -1,0 +1,341 @@
+Structure du dossier
+Le numéro de série du volume est CA82-C7EF
+C:.
+|   .gitignore
+|   arborescence.txt
+|   pom.xml
+|   RAPPORT_AVANCEMENT_EQUIPE.md
+|   README.md
+|   
++---database
+|       reset.sql
+|       schema.md
+|       schema.sql
+|       seed_scenario1.sql
+|       seed_scenario2.sql
+|       seed_scenario3.sql
+|       seed_scenario4.sql
+|       seed_scenarios_5_7.sql
+|       
++---docs
+|   \---legacy
+|           auth_rbac.php.txt
+|           README.md
+|           
++---MiniProjet
+|   |   .gitignore
+|   |   
+|   \---src
+|       +---main
+|       |   \---java
+|       |       \---com
+|       |           \---maintenance
+|       |               +---api
+|       |               |       DemandeServlet.java
+|       |               |       StatsServlet.java
+|       |               |       
+|       |               +---dao
+|       |               |       CompteRenduDao.java
+|       |               |       DemandeDao.java
+|       |               |       StatsDao.java
+|       |               |       
+|       |               +---dto
+|       |               |       CompteRenduForm.java
+|       |               |       DashboardStats.java
+|       |               |       DemandeForm.java
+|       |               |       
+|       |               +---exception
+|       |               |       BusinessRuleException.java
+|       |               |       RuleViolation.java
+|       |               |       
+|       |               +---model
+|       |               |       Category.java
+|       |               |       CompteRendu.java
+|       |               |       Demande.java
+|       |               |       Priority.java
+|       |               |       Status.java
+|       |               |       
+|       |               \---service
+|       |                       DemandeService.java
+|       |                       StatsService.java
+|       |                       
+|       \---test
+|           \---java
+|               \---com
+|                   \---maintenance
+|                       +---model
+|                       |       StatusTest.java
+|                       |       
+|                       \---service
+|                               DemandeServiceTest.java
+|                               StatsServiceTest.java
+|                               
++---optimisation
+|   |   .gitignore
+|   |   pom.xml
+|   |   
+|   \---src
+|       +---main
+|       |   \---java
+|       |       \---optimisation
+|       |           |   Main.java
+|       |           |   
+|       |           +---algo
+|       |           |       Comparaison.java
+|       |           |       Glouton.java
+|       |           |       PlanificationService.java
+|       |           |       RechercheLocale.java
+|       |           |       Score.java
+|       |           |       
+|       |           \---modele
+|       |                   Affectation.java
+|       |                   Categorie.java
+|       |                   ComparaisonResultat.java
+|       |                   Demande.java
+|       |                   Planification.java
+|       |                   Priorite.java
+|       |                   Technicien.java
+|       |                   
+|       \---test
+|           \---java
+|               \---optimisation
+|                       GloutonTest.java
+|                       PlanificationServiceTest.java
+|                       ScoreTest.java
+|                       SmokeTest.java
+|                       
++---src
+|   +---main
+|   |   +---java
+|   |   |   \---tn
+|   |   |       \---enetcom
+|   |   |           \---maintenance
+|   |   |               |   AccueilController.java
+|   |   |               |   MaintenanceApplication.java
+|   |   |               |   
+|   |   |               +---config
+|   |   |               |       CompetenceConverter.java
+|   |   |               |       CorsConfig.java
+|   |   |               |       PasswordConfig.java
+|   |   |               |       RoleConverter.java
+|   |   |               |       SecurityConfig.java
+|   |   |               |       
+|   |   |               +---controller
+|   |   |               |       AuthController.java
+|   |   |               |       DemandeController.java
+|   |   |               |       EquipementController.java
+|   |   |               |       IndisponibiliteRequest.java
+|   |   |               |       PlanningController.java
+|   |   |               |       TechnicienController.java
+|   |   |               |       UtilisateurController.java
+|   |   |               |       
+|   |   |               +---dto
+|   |   |               |       AuthResponse.java
+|   |   |               |       LoginRequest.java
+|   |   |               |       RegisterRequest.java
+|   |   |               |       UtilisateurModification.java
+|   |   |               |       UtilisateurRequest.java
+|   |   |               |       UtilisateurResponse.java
+|   |   |               |       
+|   |   |               +---exception
+|   |   |               |       GestionErreurs.java
+|   |   |               |       
+|   |   |               +---model
+|   |   |               |       Categorie.java
+|   |   |               |       Competence.java
+|   |   |               |       CompteRendu.java
+|   |   |               |       Demande.java
+|   |   |               |       Equipement.java
+|   |   |               |       Indisponibilite.java
+|   |   |               |       Priorite.java
+|   |   |               |       Role.java
+|   |   |               |       Statut.java
+|   |   |               |       Technicien.java
+|   |   |               |       Utilisateur.java
+|   |   |               |       
+|   |   |               +---repository
+|   |   |               |       CompteRenduRepository.java
+|   |   |               |       DemandeRepository.java
+|   |   |               |       EquipementRepository.java
+|   |   |               |       IndisponibiliteRepository.java
+|   |   |               |       TechnicienRepository.java
+|   |   |               |       UtilisateurRepository.java
+|   |   |               |       
+|   |   |               \---service
+|   |   |                       AuthService.java
+|   |   |                       ConflitService.java
+|   |   |                       DemandeService.java
+|   |   |                       EquipementService.java
+|   |   |                       MailService.java
+|   |   |                       PlanningService.java
+|   |   |                       TechnicienService.java
+|   |   |                       UtilisateurService.java
+|   |   |                       
+|   |   \---resources
+|   |       |   application.properties
+|   |       |   
+|   |       +---db
+|   |       |   \---migration
+|   |       |           V1__schema.sql
+|   |       |           V2__seed_scenarios_1_7.sql
+|   |       |           
+|   |       +---static
+|   |       |   +---css
+|   |       |   |       auth.css
+|   |       |   |       style.css
+|   |       |   |       
+|   |       |   +---images
+|   |       |   |       alertes.jpg
+|   |       |   |       demandes.jpg
+|   |       |   |       fonction.jpg
+|   |       |   |       hero_dt.jpg
+|   |       |   |       hero_gch.jpg
+|   |       |   |       planification.jpg
+|   |       |   |       planning.jpg
+|   |       |   |       prob.jpg
+|   |       |   |       sol.jpg
+|   |       |   |       statistiques.jpg
+|   |       |   |       tableaux_de_bord.jpg
+|   |       |   |       
+|   |       |   \---js
+|   |       |           auth.js
+|   |       |           script.js
+|   |       |           
+|   |       \---templates
+|   |               acceuil.html
+|   |               connexion.html
+|   |               inscription.html
+|   |               
+|   \---test
+|       +---java
+|       |   \---tn
+|       |       \---enetcom
+|       |           \---maintenance
+|       |                   AuthControllerTest.java
+|       |                   UtilisateurServiceTest.java
+|       |                   
+|       \---resources
+|               application.properties
+|               
+\---target
+    +---classes
+    |   |   application.properties
+    |   |   
+    |   +---db
+    |   |   \---migration
+    |   |           V1__schema.sql
+    |   |           V2__seed_scenarios_1_7.sql
+    |   |           
+    |   +---static
+    |   |   +---css
+    |   |   |       auth.css
+    |   |   |       style.css
+    |   |   |       
+    |   |   +---images
+    |   |   |       alertes.jpg
+    |   |   |       demandes.jpg
+    |   |   |       fonction.jpg
+    |   |   |       hero_dt.jpg
+    |   |   |       hero_gch.jpg
+    |   |   |       planification.jpg
+    |   |   |       planning.jpg
+    |   |   |       prob.jpg
+    |   |   |       sol.jpg
+    |   |   |       statistiques.jpg
+    |   |   |       tableaux_de_bord.jpg
+    |   |   |       
+    |   |   \---js
+    |   |           auth.js
+    |   |           script.js
+    |   |           
+    |   +---templates
+    |   |       acceuil.html
+    |   |       connexion.html
+    |   |       inscription.html
+    |   |       
+    |   \---tn
+    |       \---enetcom
+    |           \---maintenance
+    |               |   AccueilController.class
+    |               |   MaintenanceApplication.class
+    |               |   
+    |               +---config
+    |               |       CompetenceConverter.class
+    |               |       CorsConfig.class
+    |               |       PasswordConfig.class
+    |               |       RoleConverter.class
+    |               |       SecurityConfig.class
+    |               |       
+    |               +---controller
+    |               |       AuthController.class
+    |               |       DemandeController$Nouvelle.class
+    |               |       DemandeController$Rapport.class
+    |               |       DemandeController$Reponse.class
+    |               |       DemandeController.class
+    |               |       EquipementController.class
+    |               |       IndisponibiliteRequest.class
+    |               |       PlanningController$Affectation.class
+    |               |       PlanningController.class
+    |               |       TechnicienController.class
+    |               |       UtilisateurController.class
+    |               |       
+    |               +---dto
+    |               |       AuthResponse.class
+    |               |       LoginRequest.class
+    |               |       RegisterRequest.class
+    |               |       UtilisateurModification.class
+    |               |       UtilisateurRequest.class
+    |               |       UtilisateurResponse.class
+    |               |       
+    |               +---exception
+    |               |       GestionErreurs.class
+    |               |       
+    |               +---model
+    |               |       Categorie$Conv.class
+    |               |       Categorie.class
+    |               |       Competence.class
+    |               |       CompteRendu.class
+    |               |       Demande.class
+    |               |       Equipement.class
+    |               |       Indisponibilite.class
+    |               |       Priorite$Conv.class
+    |               |       Priorite.class
+    |               |       Role$1.class
+    |               |       Role.class
+    |               |       Statut$1.class
+    |               |       Statut$Conv.class
+    |               |       Statut.class
+    |               |       Technicien.class
+    |               |       Utilisateur.class
+    |               |       
+    |               +---repository
+    |               |       CompteRenduRepository.class
+    |               |       DemandeRepository.class
+    |               |       EquipementRepository.class
+    |               |       IndisponibiliteRepository.class
+    |               |       TechnicienRepository.class
+    |               |       UtilisateurRepository.class
+    |               |       
+    |               \---service
+    |                       AuthService.class
+    |                       ConflitService.class
+    |                       DemandeService$1.class
+    |                       DemandeService.class
+    |                       EquipementService.class
+    |                       MailService.class
+    |                       PlanningService$Intervention.class
+    |                       PlanningService$Jour.class
+    |                       PlanningService$Ligne.class
+    |                       PlanningService.class
+    |                       TechnicienService.class
+    |                       UtilisateurService.class
+    |                       
+    +---generated-sources
+    |   \---annotations
+    \---maven-status
+        \---maven-compiler-plugin
+            \---compile
+                \---default-compile
+                        createdFiles.lst
+                        inputFiles.lst
+                        

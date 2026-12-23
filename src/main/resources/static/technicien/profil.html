@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mon profil - Maint-IT</title>
+    <link rel="stylesheet" href="/css/app.css">
+
+    <style>
+        .profile-panel {
+            max-width: 750px;
+            margin-top: 20px;
+        }
+
+        .profile-avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--tint-blue);
+            color: var(--teal);
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .profile-field {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .profile-field small {
+            display: block;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .profile-field strong {
+            color: var(--ink);
+        }
+
+        .profile-role {
+            display: inline-block;
+            background: var(--tint-blue);
+            color: var(--link);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .profile-note {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body class="app"
+      data-role="TECHNICIEN"
+      data-page="profil"
+      data-title="Mon profil">
+
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="app-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="content">
+            <section class="card profile-panel">
+
+                <div class="profile-avatar" id="avatar">T</div>
+
+                <h2 id="nom">Mon profil</h2>
+
+                <span class="profile-role">Technicien</span>
+
+                <div class="profile-field">
+                    <small>Nom complet</small>
+                    <strong id="nomComplet">—</strong>
+                </div>
+
+                <div class="profile-field">
+                    <small>Adresse e-mail</small>
+                    <strong id="email">—</strong>
+                </div>
+
+                <div class="profile-field">
+                    <small>Rôle</small>
+                    <strong id="role">TECHNICIEN</strong>
+                </div>
+
+                <p class="profile-note">
+                    Les informations affichées proviennent de votre session actuelle.
+                </p>
+
+            </section>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+
+    <script>
+    "use strict";
+
+    (function () {
+        let session = null;
+
+        try {
+            session = JSON.parse(sessionStorage.getItem(CLE_SESSION));
+        } catch (error) {
+            session = null;
+        }
+
+        if (!session) return;
+
+        const nom = session.nomComplet || session.email || "Technicien";
+
+        document.getElementById("nom").textContent = nom;
+        document.getElementById("nomComplet").textContent = nom;
+        document.getElementById("email").textContent = session.email || "—";
+        document.getElementById("role").textContent =
+            session.role || "TECHNICIEN";
+
+        const initiales = nom
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(partie => partie.charAt(0).toUpperCase())
+            .join("");
+
+        document.getElementById("avatar").textContent = initiales || "T";
+    })();
+    </script>
+</body>
+</html>

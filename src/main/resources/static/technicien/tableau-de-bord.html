@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tableau de bord - Technicien</title>
+    <link rel="stylesheet" href="/css/app.css">
+
+    <style>
+        .dashboard-welcome {
+            margin-bottom: 25px;
+        }
+
+        .dashboard-welcome h2 {
+            color: var(--teal);
+            margin-bottom: 6px;
+        }
+
+        .dashboard-welcome p {
+            color: var(--muted);
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .dashboard-kpi {
+            background: var(--card);
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            border-top: 4px solid var(--teal);
+        }
+
+        .dashboard-kpi:nth-child(2) {
+            border-top-color: var(--orange);
+        }
+
+        .dashboard-kpi:nth-child(3) {
+            border-top-color: var(--sky);
+        }
+
+        .dashboard-kpi:nth-child(4) {
+            border-top-color: var(--green);
+        }
+
+        .dashboard-kpi p {
+            color: var(--muted);
+            margin: 0 0 12px;
+        }
+
+        .dashboard-kpi strong {
+            font-size: 30px;
+            color: var(--ink);
+        }
+
+        .dashboard-panel {
+            margin-top: 25px;
+            padding: 22px;
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--line);
+        }
+
+        .dashboard-panel h3 {
+            margin-top: 0;
+            color: var(--teal);
+        }
+
+        .dashboard-message {
+            color: var(--muted);
+            padding: 15px 0;
+        }
+
+        .dashboard-error {
+            color: var(--red);
+        }
+
+        .dashboard-line {
+            padding: 13px 0;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink);
+        }
+
+        .dashboard-line:last-child {
+            border-bottom: 0;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="app"
+      data-role="TECHNICIEN"
+      data-page="tableau-de-bord"
+      data-title="Tableau de bord">
+
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="app-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="content">
+
+            <section class="dashboard-welcome">
+                <h2>Bienvenue dans votre espace technicien</h2>
+                <p>
+                    Suivez vos interventions et votre activité quotidienne.
+                </p>
+            </section>
+
+            <section class="dashboard-cards">
+
+                <article class="dashboard-kpi">
+                    <p>Total des interventions</p>
+                    <strong id="total">—</strong>
+                </article>
+
+                <article class="dashboard-kpi">
+                    <p>En attente</p>
+                    <strong id="attente">—</strong>
+                </article>
+
+                <article class="dashboard-kpi">
+                    <p>En cours</p>
+                    <strong id="cours">—</strong>
+                </article>
+
+                <article class="dashboard-kpi">
+                    <p>Terminées</p>
+                    <strong id="terminees">—</strong>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panel">
+                <h3>Mes dernières interventions</h3>
+                <div id="dernieres" class="dashboard-message">
+                    Chargement...
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+
+    <script>
+    "use strict";
+
+    (async function () {
+        const zone = document.getElementById("dernieres");
+
+        try {
+            const response = await fetch("/api/demandes", {
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    "Impossible de récupérer les interventions."
+                );
+            }
+
+            const demandes = await response.json();
+
+            document.getElementById("total").textContent =
+                demandes.length;
+
+            document.getElementById("attente").textContent =
+                demandes.filter(d => d.statut === "OUVERTE").length;
+
+            document.getElementById("cours").textContent =
+                demandes.filter(d => d.statut === "EN_COURS").length;
+
+            document.getElementById("terminees").textContent =
+                demandes.filter(d => d.statut === "TERMINEE").length;
+
+            if (demandes.length === 0) {
+                zone.textContent =
+                    "Aucune intervention ne vous est affectée.";
+                return;
+            }
+
+            zone.innerHTML = "";
+
+            demandes.slice(0, 5).forEach(d => {
+                const ligne = document.createElement("div");
+                ligne.className = "dashboard-line";
+
+                ligne.textContent =
+                    `${d.code || "D" + d.id} — ` +
+                    `${d.equipement || "Équipement"} — ` +
+                    `${d.statut || "—"}`;
+
+                zone.appendChild(ligne);
+            });
+
+        } catch (error) {
+            zone.textContent = error.message;
+            zone.classList.add("dashboard-error");
+        }
+    })();
+    </script>
+</body>
+</html>
