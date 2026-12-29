@@ -13,11 +13,13 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 public class Demande {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "code_demande", nullable = false, unique = true, length = 20)
+    @Column(name = "code_demande", nullable = false,
+            unique = true, length = 20)
     private String code;
 
     @ManyToOne(optional = false)
@@ -29,7 +31,7 @@ public class Demande {
     private Utilisateur demandeur;
 
     @ManyToOne
-    @JoinColumn(name = "technicien_id") // référence utilisateur.id
+    @JoinColumn(name = "technicien_id")
     private Utilisateur technicien;
 
     @Convert(converter = Categorie.Conv.class)
