@@ -959,3 +959,110 @@ dialog.modal .inline-form .field {
         grid-template-columns: 1fr;
     }
 }
+
+
+
+/* ===== PAGE MES DEMANDES ===== */
+
+#filtreStatut {
+    min-height: 38px;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid #dce4e8;
+    border-radius: 9px;
+    background-color: #fff;
+    color: #183447;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#filtreStatut:focus {
+    border-color: #0b9fa3;
+    box-shadow: 0 0 0 3px rgba(11, 159, 163, 0.12);
+}
+
+/* Badges de statut */
+
+.badge-statut {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-statut.ouverte {
+    color: #a66a08;
+    background: #fff2d6;
+}
+
+.badge-statut.assignee {
+    color: #2364a0;
+    background: #e3f0ff;
+}
+
+.badge-statut.en-cours {
+    color: #6546a5;
+    background: #eee8ff;
+}
+
+.badge-statut.terminee {
+    color: #16804b;
+    background: #def5e8;
+}
+
+.badge-statut.annulee {
+    color: #b83232;
+    background: #ffe5e5;
+}
+
+.badge-statut.inconnu {
+    color: #536575;
+    background: #edf1f4;
+}
+
+/* Bouton Annuler */
+
+.btn-annuler {
+    padding: 9px 17px;
+    border: none;
+    border-radius: 9px;
+    background: #dc4848;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.btn-annuler:hover {
+    background: #bd3333;
+    transform: translateY(-1px);
+}
+
+.empty-cell {
+    padding: 25px !important;
+    text-align: center;
+    color: #71808c;
+}
+/* Tableau Mes demandes : éviter le débordement */
+#tableDemandes {
+    width: 100%;
+}
+
+#tableDemandes td {
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+#tableDemandes td:last-child {
+    white-space: nowrap;
+}
+
+#tableDemandes td:nth-child(2) {
+    min-width: 130px;
+}

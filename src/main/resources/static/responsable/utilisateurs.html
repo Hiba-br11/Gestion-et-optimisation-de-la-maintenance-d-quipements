@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utilisateurs | Maint-IT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+
+<body class="app" data-role="RESPONSABLE"
+      data-page="utilisateurs" data-title="Utilisateurs">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-main">
+
+        <header class="topbar" id="topbar"></header>
+
+        <main class="content">
+
+            <div class="page-head">
+
+                <p>Gérer les comptes et les rôles des utilisateurs.</p>
+
+                <button type="button" class="btn btn-primary" id="addBtn">
+                    + Ajouter un utilisateur
+                </button>
+
+            </div>
+
+            <div class="banner banner--error"
+                 id="banner" role="alert" hidden></div>
+
+            <div class="banner banner--success"
+                 id="flash" role="status" hidden></div>
+
+            <section class="card">
+
+                <div class="toolbar">
+
+                    <div class="search">
+                        <span aria-hidden="true">⌕</span>
+
+                        <input type="search" id="searchInput"
+                               placeholder="Rechercher un utilisateur"
+                               aria-label="Rechercher un utilisateur">
+                    </div>
+
+                    <div class="field">
+
+                        <select id="roleFilter"
+                                aria-label="Filtrer par rôle">
+
+                            <option value="">Tous les rôles</option>
+                            <option value="RESPONSABLE">Responsable</option>
+                            <option value="TECHNICIEN">Technicien</option>
+                            <option value="DEMANDEUR">Demandeur</option>
+
+                        </select>
+
+                    </div>
+
+                    <span class="count" id="countInfo"></span>
+
+                </div>
+
+                <div class="table-wrap">
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Prénom</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Technicien associé</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div id="stateBox"></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- AJOUT / MODIFICATION -->
+
+    <dialog class="modal" id="formDialog"
+            aria-labelledby="formTitle">
+
+        <form id="userForm">
+
+            <h2 id="formTitle">Ajouter un utilisateur</h2>
+
+            <div class="field">
+                <label for="prenom">Prénom</label>
+                <input id="prenom" type="text" required>
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" required>
+            </div>
+
+            <div class="field">
+
+                <label for="role">Rôle</label>
+
+                <select id="role" required>
+                    <option value="">Choisir un rôle</option>
+                    <option value="RESPONSABLE">Responsable</option>
+                    <option value="TECHNICIEN">Technicien</option>
+                    <option value="DEMANDEUR">Demandeur</option>
+                </select>
+
+            </div>
+
+            <div class="field" id="technicienGroup" hidden>
+
+                <label for="technicienId">Technicien associé</label>
+
+                <select id="technicienId">
+                    <option value="">Choisir un technicien</option>
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="motDePasse">Mot de passe</label>
+
+                <input id="motDePasse"
+                       type="password"
+                       minlength="6"
+                       autocomplete="new-password">
+
+                <small id="passwordHelp"></small>
+
+            </div>
+
+            <p class="form-error" id="formError"
+               role="alert" hidden></p>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="btn btn-ghost" data-close>
+                    Annuler
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary" id="saveBtn">
+                    Enregistrer
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- CONFIRMATION DE SUPPRESSION -->
+
+    <dialog class="modal" id="deleteDialog"
+            aria-labelledby="deleteTitle">
+
+        <h2 id="deleteTitle">Supprimer un utilisateur</h2>
+
+        <p id="deleteText"></p>
+
+        <p class="form-error" id="deleteError"
+           role="alert" hidden></p>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="btn btn-ghost" data-close>
+                Annuler
+            </button>
+
+            <button type="button"
+                    class="btn btn-danger" id="confirmDeleteBtn">
+                Supprimer
+            </button>
+
+        </div>
+
+    </dialog>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/utilisateurs.js"></script>
+
+</body>
+</html>

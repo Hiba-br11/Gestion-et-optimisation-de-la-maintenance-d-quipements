@@ -20,7 +20,8 @@
             { id: "equipements",     icone: "⚙", texte: "Équipements",     href: "/responsable/equipements.html" },
             { id: "techniciens",     icone: "♟", texte: "Techniciens",     href: "/responsable/techniciens.html" },
             { id: "demandes",        icone: "✉", texte: "Demandes",        href: "/responsable/demandes.html" },
-            { id: "planning",        icone: "▥", texte: "Planning",        href: "/responsable/planning.html" }
+            { id: "planning",        icone: "▥", texte: "Planning",        href: "/responsable/planning.html" },
+            { id: "utilisateurs",    icone: "♙", texte: "Utilisateurs",    href: "/responsable/utilisateurs.html" }
         ],
 
         TECHNICIEN: [

@@ -12,6 +12,7 @@ const ENDPOINTS = {
     techniciens:  "/api/techniciens",
     demandes:     "/api/demandes",
     planning:     "/api/planning",
+    utilisateurs: "/api/utilisateurs",
 
     // Comptes rendus
     terminerDemande: (id) => `/api/demandes/${id}/terminer`,
