@@ -4,70 +4,146 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Planning | Maint-IT</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/planning.css">
 </head>
-
-<body class="app" data-role="RESPONSABLE"
-      data-page="planning" data-title="Planning">
+<body class="app" data-role="RESPONSABLE" data-page="planning" data-title="Planning">
 
     <aside class="sidebar" id="sidebar"></aside>
 
     <div class="app-main">
-
         <header class="topbar" id="topbar"></header>
 
         <main class="content">
-
             <div class="page-head">
-                <p>Planifier les interventions et affecter les demandes aux techniciens.</p>
-
-                <button type="button" class="btn btn-primary" id="affecterBtn">
-                    Affecter une demande
-                </button>
+                <p>Planifier les interventions, générer un planning optimisé et affecter les demandes.</p>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary" id="affecterBtn">
+                        Affecter une demande
+                    </button>
+                </div>
             </div>
 
-            <div class="banner banner--error"
-                 id="banner" role="alert" hidden></div>
+            <div class="banner banner--error" id="banner" role="alert" hidden></div>
+            <div class="banner banner--success" id="flash" role="status" hidden></div>
 
-            <div class="banner banner--success"
-                 id="flash" role="status" hidden></div>
-
-            <section class="card">
-
+            <!-- Génération automatique -->
+            <section class="card planning-section" aria-labelledby="optTitle">
+                <div class="card-head">
+                    <h2 id="optTitle">Génération automatique du planning optimisé</h2>
+                    <span class="muted">Rien n’est enregistré avant validation</span>
+                </div>
                 <div class="toolbar">
+                    <div class="field">
+                        <label for="optDate">Jour à planifier</label>
+                        <input type="date" id="optDate">
+                    </div>
+                    <label class="planning-check" for="optRechercheLocale">
+                        <input type="checkbox" id="optRechercheLocale" checked>
+                        Recherche locale
+                    </label>
+                    <button type="button" class="btn btn-primary" id="genererBtn">
+                        Générer une proposition
+                    </button>
+                </div>
+            </section>
 
+            <!-- Résultats d'optimisation (brouillon modifiable avant validation) -->
+            <section class="card planning-section" id="resultatsOptimisation" hidden aria-labelledby="propTitle">
+                <div class="card-head">
+                    <div>
+                        <h2 id="propTitle">Proposition de planning optimisé</h2>
+                        <p class="planning-meta" id="propMeta"></p>
+                    </div>
+                    <span class="badge badge--info">Brouillon non enregistré</span>
+                </div>
+
+                <div class="banner banner--error" id="propError" role="alert" hidden></div>
+
+                <div class="kpi-grid" id="comparaisonGrid"></div>
+
+                <h3>Charge des techniciens</h3>
+                <div id="chargesList"></div>
+
+                <h3>Affectations proposées (<span id="propAffCount">0</span>)</h3>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Équipement</th>
+                                <th>Catégorie</th>
+                                <th>Priorité</th>
+                                <th>Durée</th>
+                                <th>Score</th>
+                                <th>Technicien</th>
+                                <th>Date</th>
+                                <th class="col-actions">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="propAffectationsBody"></tbody>
+                    </table>
+                </div>
+                <p class="state" id="propAffEmpty" hidden>Aucune affectation dans la proposition.</p>
+
+                <h3>Demandes non affectées (<span id="propNonAffCount">0</span>)</h3>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Équipement</th>
+                                <th>Catégorie</th>
+                                <th>Priorité</th>
+                                <th>Durée</th>
+                                <th>Score</th>
+                                <th>Raison</th>
+                                <th class="col-actions">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="propNonAffecteesBody"></tbody>
+                    </table>
+                </div>
+                <p class="state" id="propNonAffEmpty" hidden>Toutes les demandes ouvertes éligibles sont affectées.</p>
+
+                <div class="planning-actions">
+                    <button type="button" class="btn btn-ghost" id="annulerPropBtn">
+                        Annuler la proposition
+                    </button>
+                    <button type="button" class="btn btn-primary" id="validerPropBtn">
+                        Valider et enregistrer
+                    </button>
+                </div>
+            </section>
+
+            <!-- Planning enregistré -->
+            <section class="card planning-section">
+                <div class="card-head">
+                    <h2>Planning enregistré</h2>
+                </div>
+                <div class="toolbar">
                     <div class="search">
                         <span aria-hidden="true">⌕</span>
                         <input type="search" id="searchInput"
                                placeholder="Rechercher une intervention"
                                aria-label="Rechercher une intervention">
                     </div>
-
                     <div class="field">
-                        <select id="technicienFilter"
-                                aria-label="Filtrer par technicien">
+                        <select id="technicienFilter" aria-label="Filtrer par technicien">
                             <option value="">Tous les techniciens</option>
                         </select>
                     </div>
-
                     <div class="field">
-                        <input type="date" id="dateFilter"
-                               aria-label="Filtrer par date">
+                        <input type="date" id="dateFilter" aria-label="Filtrer par date">
                     </div>
-
                     <span class="count" id="countInfo"></span>
-
                 </div>
 
                 <div class="table-wrap">
-
                     <table class="table">
-
                         <thead>
                             <tr>
                                 <th>Code demande</th>
@@ -79,29 +155,18 @@
                                 <th>Statut</th>
                             </tr>
                         </thead>
-
                         <tbody id="tableBody"></tbody>
-
                     </table>
-
                 </div>
-
-                <div id="stateBox"></div>
-
+                <div class="state" id="stateBox"></div>
             </section>
-
         </main>
-
     </div>
 
-    <!-- AFFECTATION D'UNE DEMANDE -->
-    <dialog class="modal" id="affecterDialog"
-            aria-labelledby="affecterTitle">
-
+    <!-- Affectation manuelle -->
+    <dialog class="modal" id="affecterDialog" aria-labelledby="affecterTitle">
         <form id="affecterForm" novalidate>
-
             <h2 id="affecterTitle">Affecter une demande</h2>
-
             <div class="field">
                 <label for="demandeId">Demande</label>
                 <select id="demandeId">
@@ -109,7 +174,6 @@
                 </select>
                 <p class="field-error" id="demandeError" hidden></p>
             </div>
-
             <div class="field">
                 <label for="technicienId">Technicien</label>
                 <select id="technicienId">
@@ -117,36 +181,23 @@
                 </select>
                 <p class="field-error" id="technicienError" hidden></p>
             </div>
-
             <div class="field">
                 <label for="datePlanifiee">Date planifiée</label>
                 <input type="date" id="datePlanifiee">
                 <p class="field-error" id="dateError" hidden></p>
             </div>
-
-            <p class="form-error" id="formError"
-               role="alert" hidden></p>
-
+            <p class="form-error" id="formError" role="alert" hidden></p>
             <div class="modal-actions">
-
-                <button type="button" class="btn btn-ghost" data-close>
-                    Annuler
-                </button>
-
-                <button type="submit" class="btn btn-primary"
-                        id="confirmAffectationBtn">
+                <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+                <button type="submit" class="btn btn-primary" id="confirmAffectationBtn">
                     Confirmer l'affectation
                 </button>
-
             </div>
-
         </form>
-
     </dialog>
 
     <script src="/js/api.js"></script>
     <script src="/js/layout.js"></script>
     <script src="/js/planning.js"></script>
-
 </body>
 </html>

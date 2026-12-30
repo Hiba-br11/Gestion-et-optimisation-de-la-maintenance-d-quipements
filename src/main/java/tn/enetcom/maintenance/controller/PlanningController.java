@@ -16,6 +16,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PlanningController {
     public record Affectation(Long demandeId, Long technicienId, LocalDate jour) {}
+    public record GenerationRequest(LocalDate jour, Boolean avecRechercheLocale) {}
+    public record ValidationRequest(List<Affectation> affectations) {}
 
     private final PlanningService service;
     private final MailService mails;
@@ -34,5 +36,25 @@ public class PlanningController {
         Demande d = service.affecter(a.demandeId(), a.technicienId(), a.jour());
         mails.interventionAffectee(d);
         return DemandeController.Reponse.de(d);
+    }
+
+    // POST réservé au RESPONSABLE par SecurityConfig
+    @PostMapping("/generer")
+    public PlanningService.PropositionPlanning generer(@RequestBody GenerationRequest r) {
+        boolean avecRechercheLocale = r.avecRechercheLocale() == null || r.avecRechercheLocale();
+        return service.generer(r.jour(), avecRechercheLocale);
+    }
+
+    // POST réservé au RESPONSABLE par SecurityConfig
+    @PostMapping("/valider")
+    public List<DemandeController.Reponse> valider(@RequestBody ValidationRequest r) {
+        List<PlanningService.DemandeAffectation> propositions = r.affectations() == null
+                ? List.of()
+                : r.affectations().stream()
+                .map(a -> a == null ? null : new PlanningService.DemandeAffectation(a.demandeId(), a.technicienId(), a.jour()))
+                .toList();
+        List<Demande> validees = service.valider(propositions);
+        validees.forEach(mails::interventionAffectee);
+        return validees.stream().map(DemandeController.Reponse::de).toList();
     }
 }

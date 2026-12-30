@@ -1,0 +1,184 @@
+/* Styles complémentaires : conserver app.css de l'équipe */
+.planning-section{margin-bottom:22px}
+.planning-section h3{margin:26px 0 12px;font-size:16px}
+.planning-section .toolbar{align-items:end}
+.planning-section .field{min-width:180px}
+.planning-section .kpi-grid{margin:20px 0}
+.planning-section .table select{min-width:130px;max-width:200px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.planning-charge{margin:12px 0}
+.planning-charge-head{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.planning-track{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:6px}
+.planning-fill{height:100%;background:var(--blue);border-radius:999px}
+.planning-fill.over{background:var(--red)}
+.planning-warning{color:var(--danger-ink);font-size:13px;margin:8px 0}
+#resultatsOptimisation[hidden],#banner[hidden],#flash[hidden]{display:none}
+@media(max-width:600px){.planning-section .toolbar{align-items:stretch;flex-direction:column}.planning-section .toolbar .field,.planning-section .toolbar .btn{width:100%}}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.planning-section {
+    margin-bottom: 22px;
+}
+
+.planning-section h3 {
+    margin: 24px 0 12px;
+    font-size: 16px;
+}
+
+.planning-section .toolbar {
+    align-items: end;
+}
+
+.planning-section .field {
+    min-width: 180px;
+}
+
+.planning-section .kpi-grid {
+    margin: 18px 0;
+}
+
+.planning-section .kpi {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.planning-section .kpi-sub {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.planning-section .table select,
+.planning-section .table input[type="date"] {
+    min-width: 130px;
+    max-width: 200px;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.planning-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.planning-check input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--blue);
+}
+
+.planning-charge {
+    margin: 12px 0;
+}
+
+.planning-charge-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 14px;
+}
+
+.planning-track {
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: var(--soft);
+    overflow: hidden;
+}
+
+.planning-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--blue);
+    transition: width 0.3s ease;
+}
+
+.planning-fill.over {
+    background: var(--red);
+}
+
+.planning-fill.off {
+    background: var(--gray);
+}
+
+.planning-warning {
+    margin: 8px 0;
+    color: var(--danger-ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.planning-meta {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.planning-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.cell-sub {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.row-critique {
+    background: var(--tint-red);
+}
+
+/* Badges priorité / statut (complète .badge de app.css) */
+.badge--danger  { background: var(--red); }
+.badge--warning { background: var(--orange); }
+.badge--info    { background: var(--blue); }
+.badge--success { background: var(--green); }
+.badge--muted   { background: var(--gray); }
+
+#resultatsOptimisation[hidden],
+#propError[hidden],
+#banner[hidden],
+#flash[hidden] {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .planning-section .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .planning-section .toolbar .field,
+    .planning-section .toolbar .btn,
+    .planning-check {
+        width: 100%;
+    }
+}
