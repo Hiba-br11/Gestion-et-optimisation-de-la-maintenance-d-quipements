@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle demande | Maint-IT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+
+<body class="app" data-role="DEMANDEUR" data-page="nouvelle-demande" data-title="Nouvelle demande">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-main">
+
+        <header class="topbar" id="topbar"></header>
+
+        <main class="content">
+
+            <div class="page-head">
+                <p>Signalez une panne ou un problème sur un équipement.</p>
+            </div>
+
+            <section class="card" style="max-width: 560px;">
+
+                <form id="demandeForm" novalidate>
+
+                    <div class="field" style="margin-bottom: 16px;">
+                        <label for="equipementId">Équipement concerné</label>
+                        <select id="equipementId">
+                            <option value="">Choisir un équipement…</option>
+                        </select>
+                        <p class="field-error" id="equipementError" hidden></p>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 16px;">
+                        <label for="categorie">Catégorie du problème</label>
+                        <select id="categorie">
+                            <option value="">Choisir une catégorie</option>
+                            <option value="RESEAU">Réseau</option>
+                            <option value="MATERIEL">Matériel</option>
+                            <option value="LOGICIEL">Logiciel</option>
+                        </select>
+                        <p class="field-error" id="categorieError" hidden></p>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 16px;">
+                        <label for="priorite">Urgence</label>
+                        <select id="priorite">
+                            <option value="">Choisir le niveau d'urgence</option>
+                            <option value="CRITIQUE">Critique — bloque le travail (1 jour)</option>
+                            <option value="HAUTE">Haute (3 jours)</option>
+                            <option value="NORMALE">Normale (7 jours)</option>
+                            <option value="BASSE">Basse (14 jours)</option>
+                        </select>
+                        <p class="field-error" id="prioriteError" hidden></p>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 16px;">
+                        <label for="dureeEstimee">Durée estimée de l'intervention (heures)</label>
+                        <input type="number" id="dureeEstimee" min="1" max="8" step="1" placeholder="Entre 1 et 8 h">
+                        <p class="field-error" id="dureeError" hidden></p>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 4px;">
+                        <label for="dateSignalement">Date de signalement</label>
+                        <input type="date" id="dateSignalement">
+                        <p class="field-error" id="dateError" hidden></p>
+                    </div>
+
+                    <p class="form-error" id="formError" role="alert" hidden></p>
+
+                    <div class="modal-actions" style="justify-content: flex-start; margin-top: 22px;">
+                        <button type="submit" class="btn btn-primary" id="saveBtn">Envoyer la demande</button>
+                        <a href="/demandeur/mes-demandes.html" class="btn btn-ghost">Annuler</a>
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/nouvelle-demande.js"></script>
+
+</body>
+</html>
