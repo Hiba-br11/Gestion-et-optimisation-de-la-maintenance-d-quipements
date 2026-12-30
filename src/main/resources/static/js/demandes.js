@@ -222,31 +222,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 `;
             }
 
-            // Démarrer une intervention
-
-            if (d.statut === "ASSIGNEE") {
-
-                actions += `
-                    <button type="button"
-                            class="btn btn-primary"
-                            data-action="demarrer">
-                        Démarrer
-                    </button>
-                `;
-            }
-
-            // Terminer une intervention
-
-            if (d.statut === "EN_COURS") {
-
-                actions += `
-                    <button type="button"
-                            class="btn btn-primary"
-                            data-action="terminer">
-                        Terminer
-                    </button>
-                `;
-            }
 
             tr.innerHTML = `
 
@@ -283,14 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (action === "annuler") {
                             ouvrirAnnuler(d);
                         }
-
-                        if (action === "demarrer") {
-                            demarrerDemande(d, btn);
-                        }
-
-                        if (action === "terminer") {
-                            ouvrirTerminer(d);
-                        }
+                        
                     });
                 });
 
@@ -499,135 +467,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // =====================================
-    // 9. DEMARRER UNE INTERVENTION
-    // POST /api/demandes/{id}/demarrer
-    // =====================================
 
-    async function demarrerDemande(d, bouton) {
-
-        bouton.disabled = true;
-
-        try {
-
-            await requete(
-                `${API}/${d.id}/demarrer`,
-                {
-                    method: "POST"
-                }
-            );
-
-            afficherSucces(
-                "Intervention démarrée."
-            );
-
-            await chargerDemandes();
-
-        } catch (error) {
-
-            afficherErreur(error.message);
-
-        } finally {
-
-            bouton.disabled = false;
-        }
-    }
 
     // =====================================
-    // 10. OUVRIR LE FORMULAIRE DE FIN
-    // =====================================
-
-    function ouvrirTerminer(d) {
-
-        demandeSelectionnee = d;
-
-        $("terminerForm").reset();
-
-        $("terminerError").hidden = true;
-
-        $("terminerDialog").showModal();
-    }
-
-    // =====================================
-    // 11. TERMINER UNE INTERVENTION
-    // POST /api/demandes/{id}/terminer
-    // =====================================
-
-    $("terminerForm").addEventListener(
-        "submit", async event => {
-
-        event.preventDefault();
-
-        const cause =
-            $("causePanne").value.trim();
-
-        const action =
-            $("actionRealisee").value.trim();
-
-        const duree =
-            Number($("dureeReelle").value);
-
-        if (
-            !cause ||
-            !action ||
-            !Number.isInteger(duree) ||
-            duree <= 0
-        ) {
-
-            $("terminerError").textContent =
-                "Remplir tous les champs avec une durée entière positive.";
-
-            $("terminerError").hidden = false;
-
-            return;
-        }
-
-        const rapport = {
-
-            cause: cause,
-
-            action: action,
-
-            dureeReelle: duree,
-
-            dateFin: dateLocale()
-        };
-
-        $("confirmTerminerBtn").disabled = true;
-
-        try {
-
-            await requete(
-                `${API}/${demandeSelectionnee.id}/terminer`,
-                {
-                    method: "POST",
-                    body: JSON.stringify(rapport)
-                }
-            );
-
-            $("terminerDialog").close();
-
-            afficherSucces(
-                "Intervention terminée avec succès."
-            );
-
-            await chargerDemandes();
-
-        } catch (error) {
-
-            $("terminerError").textContent =
-                error.message;
-
-            $("terminerError").hidden = false;
-
-        } finally {
-
-            $("confirmTerminerBtn").disabled = false;
-        }
-    });
-
-    // =====================================
-    // 12. OUVRIR LA CONFIRMATION
+    // 9. OUVRIR LA CONFIRMATION
     // D'ANNULATION
     // =====================================
 
@@ -644,7 +487,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =====================================
-    // 13. ANNULER UNE DEMANDE
+    // 10. ANNULER UNE DEMANDE
     // POST /api/demandes/{id}/annuler
     // =====================================
 
@@ -684,7 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =====================================
-    // 14. FERMER LES FENETRES
+    // 11. FERMER LES FENETRES
     // =====================================
 
     document.querySelectorAll("[data-close]")
@@ -697,7 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
     // =====================================
-    // 15. INITIALISATION
+    // 12. INITIALISATION
     // =====================================
 
     chargerDemandes();

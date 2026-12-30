@@ -123,6 +123,7 @@
     themeBtn.setAttribute("aria-label", "Changer le thème");
 
     const nomAffiche =
+        session.nomComplet ||
         [session.prenom, session.nom].filter(Boolean).join(" ") ||
         session.email || "Utilisateur";
 

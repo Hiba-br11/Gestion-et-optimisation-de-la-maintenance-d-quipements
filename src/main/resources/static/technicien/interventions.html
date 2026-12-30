@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -63,6 +62,34 @@
         .interventions-message.error {
             color: var(--red);
         }
+
+        .btn-intervention {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #0B4F9E;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-intervention:hover {
+            background: #062B5B;
+        }
+
+        .btn-intervention.terminer {
+            background: #118C93;
+        }
+
+        .btn-intervention.terminer:hover {
+            background: #0b6b70;
+        }
+
+        .btn-intervention:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 
@@ -71,24 +98,22 @@
       data-page="interventions"
       data-title="Mes interventions">
 
-    <!-- Sidebar -->
     <aside id="sidebar" class="sidebar"></aside>
 
-    <!-- Partie principale -->
     <div class="app-main">
 
-        <!-- En-tête -->
         <header id="topbar" class="topbar"></header>
 
-        <!-- Contenu -->
         <main class="content">
 
             <section class="card interventions-panel">
 
                 <h2>Mes interventions</h2>
-                <p>Consultez les interventions qui vous sont affectées.</p>
 
-                <!-- Filtres -->
+                <p>
+                    Consultez les interventions qui vous sont affectées.
+                </p>
+
                 <div class="interventions-filters">
 
                     <input
@@ -107,12 +132,10 @@
 
                 </div>
 
-                <!-- Message -->
                 <div id="message" class="interventions-message">
                     Chargement des interventions...
                 </div>
 
-                <!-- Tableau -->
                 <div class="interventions-table-wrap">
 
                     <table id="table"
@@ -128,6 +151,7 @@
                                 <th>Durée</th>
                                 <th>Date prévue</th>
                                 <th>Statut</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
@@ -142,123 +166,292 @@
         </main>
     </div>
 
-    <!-- Scripts -->
     <script src="/js/api.js"></script>
     <script src="/js/layout.js"></script>
 
     <script>
     "use strict";
 
-    (async function () {
+    let demandes = [];
 
-        const message = document.getElementById("message");
-        const table = document.getElementById("table");
-        const liste = document.getElementById("liste");
+    const message = document.getElementById("message");
+    const table = document.getElementById("table");
+    const liste = document.getElementById("liste");
 
-        let demandes = [];
+    // =====================================
+    // 1. AFFICHER LES INTERVENTIONS
+    // =====================================
 
-        function afficher() {
+    function afficher() {
 
-            const recherche = document
-                .getElementById("recherche")
-                .value.trim()
+        const recherche = document
+            .getElementById("recherche")
+            .value.trim()
+            .toLowerCase();
+
+        const statut = document
+            .getElementById("filtreStatut")
+            .value;
+
+        const resultat = demandes.filter(d => {
+
+            const correspondStatut =
+                !statut || d.statut === statut;
+
+            const texte =
+                `${d.code || ""} ${d.equipement || ""}`
                 .toLowerCase();
 
-            const statut = document
-                .getElementById("filtreStatut")
-                .value;
+            const correspondRecherche =
+                texte.includes(recherche);
 
-            const resultat = demandes.filter(d => {
+            return correspondStatut && correspondRecherche;
+        });
 
-                const correspondStatut =
-                    !statut || d.statut === statut;
+        liste.innerHTML = "";
 
-                const texte =
-                    `${d.code || ""} ${d.equipement || ""}`
-                    .toLowerCase();
+        resultat.forEach(d => {
 
-                const correspondRecherche =
-                    texte.includes(recherche);
+            const tr = document.createElement("tr");
 
-                return correspondStatut && correspondRecherche;
+            const valeurs = [
+                d.code || `D${d.id}`,
+                d.equipement || "—",
+                d.categorie || "—",
+                d.priorite || "—",
+                d.dureeEstimee != null
+                    ? `${d.dureeEstimee} h`
+                    : "—",
+                d.datePlanifiee || "—",
+                d.statut || "—"
+            ];
+
+            valeurs.forEach(valeur => {
+
+                const td = document.createElement("td");
+                td.textContent = valeur;
+
+                tr.appendChild(td);
             });
 
-            liste.innerHTML = "";
+            const tdActions = document.createElement("td");
 
-            resultat.forEach(d => {
+            if (d.statut === "ASSIGNEE") {
 
-                const tr = document.createElement("tr");
+                const btn = document.createElement("button");
 
-                const valeurs = [
-                    d.code || `D${d.id}`,
-                    d.equipement || "—",
-                    d.categorie || "—",
-                    d.priorite || "—",
-                    d.dureeEstimee != null
-                        ? `${d.dureeEstimee} h`
-                        : "—",
-                    d.datePlanifiee || "—",
-                    d.statut || "—"
-                ];
+                btn.type = "button";
+                btn.textContent = "Démarrer";
+                btn.className = "btn-intervention";
 
-                valeurs.forEach(valeur => {
-
-                    const td = document.createElement("td");
-                    td.textContent = valeur;
-
-                    tr.appendChild(td);
+                btn.addEventListener("click", () => {
+                    demarrerIntervention(d.id, btn);
                 });
 
-                liste.appendChild(tr);
+                tdActions.appendChild(btn);
+            }
+
+            if (d.statut === "EN_COURS") {
+
+                const btn = document.createElement("button");
+
+                btn.type = "button";
+                btn.textContent = "Terminer";
+                btn.className = "btn-intervention terminer";
+
+                btn.addEventListener("click", () => {
+                    terminerIntervention(d.id, btn);
+                });
+
+                tdActions.appendChild(btn);
+            }
+
+            if (!tdActions.hasChildNodes()) {
+                tdActions.textContent = "—";
+            }
+
+            tr.appendChild(tdActions);
+
+            liste.appendChild(tr);
+        });
+
+        table.hidden = resultat.length === 0;
+        message.hidden = resultat.length !== 0;
+
+        if (resultat.length === 0) {
+
+            message.textContent =
+                demandes.length === 0
+                    ? "Aucune intervention ne vous est affectée."
+                    : "Aucune intervention ne correspond à votre recherche.";
+        }
+    }
+
+    // =====================================
+    // 2. CHARGER LES INTERVENTIONS
+    // =====================================
+
+    async function chargerInterventions() {
+
+        message.hidden = false;
+        message.classList.remove("error");
+        message.textContent = "Chargement des interventions...";
+
+        table.hidden = true;
+        liste.innerHTML = "";
+
+        try {
+
+            const response = await fetch("/api/demandes", {
+                credentials: "same-origin"
             });
 
-            table.hidden = resultat.length === 0;
-            message.hidden = resultat.length !== 0;
-
-            if (resultat.length === 0) {
-                message.textContent =
-                    demandes.length === 0
-                        ? "Aucune intervention ne vous est affectée."
-                        : "Aucune intervention ne correspond à votre recherche.";
+            if (!response.ok) {
+                throw new Error(
+                    `Erreur ${response.status} lors du chargement.`
+                );
             }
+
+            demandes = await response.json();
+
+            if (!Array.isArray(demandes)) {
+                throw new Error("Format de données invalide.");
+            }
+
+            afficher();
+
+        } catch (e) {
+
+            demandes = [];
+
+            message.textContent = e.message;
+            message.classList.add("error");
+            message.hidden = false;
+        }
+    }
+
+    // =====================================
+    // 3. DÉMARRER UNE INTERVENTION
+    // =====================================
+
+    async function demarrerIntervention(id, bouton) {
+
+        if (!confirm("Voulez-vous démarrer cette intervention ?")) {
+            return;
         }
 
-        async function chargerInterventions() {
+        bouton.disabled = true;
 
-            try {
+        try {
 
-                const response = await fetch("/api/demandes", {
+            const response = await fetch(
+                `/api/demandes/${id}/demarrer`,
+                {
+                    method: "POST",
                     credentials: "same-origin"
-                });
-
-                if (!response.ok) {
-                    throw new Error(
-                        `Erreur ${response.status} lors du chargement.`
-                    );
                 }
+            );
 
-                demandes = await response.json();
-
-                afficher();
-
-            } catch (e) {
-
-                message.textContent = e.message;
-                message.classList.add("error");
+            if (!response.ok) {
+                const erreur = await response.text();
+                throw new Error(
+                    erreur || "Impossible de démarrer l'intervention."
+                );
             }
+
+            alert("Intervention démarrée avec succès !");
+
+            await chargerInterventions();
+
+        } catch (error) {
+
+            alert(error.message);
+            bouton.disabled = false;
+        }
+    }
+
+    // =====================================
+    // 4. TERMINER UNE INTERVENTION
+    // =====================================
+
+    async function terminerIntervention(id, bouton) {
+
+        const cause = prompt("Quelle est la cause de la panne ?");
+        if (!cause || !cause.trim()) return;
+
+        const action = prompt("Quelle action a été réalisée ?");
+        if (!action || !action.trim()) return;
+
+        const duree = prompt(
+            "Durée réelle de l'intervention (en heures) :"
+        );
+
+        if (
+            !duree ||
+            !Number.isFinite(Number(duree)) ||
+            Number(duree) <= 0
+        ) {
+            alert("Durée invalide.");
+            return;
         }
 
-        document
-            .getElementById("recherche")
-            .addEventListener("input", afficher);
+        bouton.disabled = true;
 
-        document
-            .getElementById("filtreStatut")
-            .addEventListener("change", afficher);
+        try {
 
-        await chargerInterventions();
+            const response = await fetch(
+                `/api/demandes/${id}/terminer`,
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        cause: cause.trim(),
+                        action: action.trim(),
+                        dureeReelle: Number(duree),
+                        dateFin: new Date().toISOString().slice(0, 10)
+                    })
+                }
+            );
 
-    })();
+            if (!response.ok) {
+                const erreur = await response.text();
+                throw new Error(
+                    erreur || "Impossible de terminer l'intervention."
+                );
+            }
+
+            alert("Intervention terminée avec succès !");
+
+            await chargerInterventions();
+
+        } catch (error) {
+
+            alert(error.message);
+            bouton.disabled = false;
+        }
+    }
+
+    // =====================================
+    // 5. RECHERCHE ET FILTRAGE
+    // =====================================
+
+    document
+        .getElementById("recherche")
+        .addEventListener("input", afficher);
+
+    document
+        .getElementById("filtreStatut")
+        .addEventListener("change", afficher);
+
+    // =====================================
+    // 6. INITIALISATION
+    // =====================================
+
+    chargerInterventions();
+
     </script>
 
 </body>

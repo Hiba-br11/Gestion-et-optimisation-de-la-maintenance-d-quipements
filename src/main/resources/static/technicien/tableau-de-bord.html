@@ -176,8 +176,10 @@
                 demandes.length;
 
             document.getElementById("attente").textContent =
-                demandes.filter(d => d.statut === "OUVERTE").length;
-
+                demandes.filter(d =>
+                    d.statut === "OUVERTE" || d.statut === "ASSIGNEE"
+                ).length;
+                
             document.getElementById("cours").textContent =
                 demandes.filter(d => d.statut === "EN_COURS").length;
 

@@ -65,7 +65,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const aujourdHui = dateLocale(new Date());
     dateFilter.value = aujourdHui;
     optDate.value = aujourdHui;
-    datePlanifiee.min = aujourdHui;
     datePlanifiee.value = aujourdHui;
 
     const echapper = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
@@ -100,10 +99,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* ---- 1. Planning enregistré ---- */
     async function chargerPlanning() {
-        tableBody.innerHTML = "";
-        stateBox.textContent = "Chargement du planning...";
-        const debut = dateFilter.value || aujourdHui;
+        planning = [];
+        techniciens = [];
+        interventions = [];
 
+        tableBody.innerHTML = "";
+        countInfo.textContent = "0 intervention(s)";
+        stateBox.textContent = "Chargement du planning...";
+
+        const debut = dateFilter.value || aujourdHui;
         try {
             const data = await api.get(`${ENDPOINTS.planning}?debut=${encodeURIComponent(debut)}&nbJours=31`);
             if (!Array.isArray(data)) throw new Error("Format de planning invalide.");
@@ -129,7 +133,15 @@ document.addEventListener("DOMContentLoaded", () => {
             remplirFiltreTechniciens();
             afficherPlanning();
         } catch (err) {
-            stateBox.textContent = "";
+            planning = [];
+            techniciens = [];
+            interventions = [];
+
+            tableBody.innerHTML = "";
+            countInfo.textContent = "0 intervention(s)";
+            stateBox.textContent = "Impossible de charger le planning.";
+
+            remplirFiltreTechniciens();
             afficherErreur(err.message);
         }
     }
@@ -152,10 +164,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const date = dateFilter.value;
 
         const filtre = interventions.filter((it) => {
-            const txt = [it.code, it.equipement, it.lieu, it.technicien, it.priorite, it.statut].join(" ").toLowerCase();
+            const txt = [
+                it.code, it.equipement, it.lieu,
+                it.technicien, it.priorite, it.statut
+            ].join(" ").toLowerCase();
+
             return (!q || txt.includes(q))
                 && (!tech || String(it.technicienId) === tech)
-                && (!date || it.date === date);
+                && (!date || it.date >= date);
         });
 
         tableBody.innerHTML = filtre.map((it) => `
@@ -171,24 +187,35 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
 
         countInfo.textContent = `${filtre.length} intervention(s)`;
-        stateBox.textContent = filtre.length === 0 ? "Aucune intervention trouvée." : "";
+
+        const notes = [];
+        if (filtre.length === 0) {
+            notes.push("Aucune intervention trouvée.");
+        }
 
         const jours = planning.flatMap((l) => l.jours || []);
         const dep = jours.filter((j) => j.charge > 8).length;
         const ind = jours.filter((j) => j.indisponible).length;
-        if (dep > 0 || ind > 0) {
-            const notes = [];
-            if (dep > 0) notes.push(`${dep} journée(s) > 8 h`);
-            if (ind > 0) notes.push(`${ind} journée(s) d'indisponibilité`);
-            stateBox.textContent = notes.join(" · ");
-        }
+
+        if (dep > 0) notes.push(`${dep} journée(s) > 8 h`);
+        if (ind > 0) notes.push(`${ind} journée(s) d'indisponibilité`);
+
+        stateBox.textContent = notes.join(" · ");
     }
 
     /* ---- 2. Génération optimisée (POST /api/planning/generer) ---- */
     async function genererProposition() {
         masquerMessages();
         propError.hidden = true;
-        if (!optDate.value) return afficherErreur("Veuillez choisir un jour à planifier.");
+
+        if (!optDate.value) {
+            return afficherErreur("Veuillez choisir un jour à planifier.");
+        }
+
+        proposition = null;
+        propAffectations = [];
+        propNonAffectees = [];
+        resultatsOptimisation.hidden = true;
 
         genererBtn.disabled = true;
         genererBtn.textContent = "Génération...";
@@ -210,8 +237,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             resultatsOptimisation.hidden = false;
             afficherProposition();
-            resultatsOptimisation.scrollIntoView({ behavior: "smooth", block: "start" });
+            resultatsOptimisation.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
         } catch (err) {
+            proposition = null;
+            propAffectations = [];
+            propNonAffectees = [];
+            resultatsOptimisation.hidden = true;
             afficherErreur(err.message);
         } finally {
             genererBtn.disabled = false;
@@ -287,7 +321,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function optionsTech(selectedId) {
         return proposition.chargesTechniciens.map((c) => {
             const sel = String(c.technicienId) === String(selectedId) ? "selected" : "";
-            return `<option value="${echapper(c.technicienId)}" ${sel}>${echapper(c.prenom + (c.indisponible ? " (indispo)" : ""))}</option>`;
+            const disabled = c.indisponible && sel === "" ? "disabled" : "";
+            return `<option value="${echapper(c.technicienId)}" ${sel} ${disabled}>${echapper(c.prenom + (c.indisponible ? " (indispo)" : ""))}</option>`;
         }).join("");
     }
 
@@ -303,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <td>${echapper(a.duree)} h</td>
                 <td>${echapper(a.score)}</td>
                 <td><select data-action="tech" data-index="${i}">${optionsTech(a.technicienId)}</select></td>
-                <td><input type="date" data-action="jour" data-index="${i}" value="${echapper(a.jour)}"></td>
+                <td><input type="date" data-action="jour" data-index="${i}" value="${echapper(a.jour)}" min="${echapper(proposition.jour)}" max="${echapper(proposition.jour)}"></td>
                 <td class="col-actions"><button type="button" class="btn btn-sm btn-danger-ghost" data-action="retirer" data-index="${i}">Retirer</button></td>
             </tr>
         `).join("");
@@ -312,7 +347,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function afficherPropNonAffectees() {
         propNonAffCount.textContent = String(propNonAffectees.length);
         propNonAffEmpty.hidden = propNonAffectees.length > 0;
-        const disabled = proposition.chargesTechniciens.length ? "" : "disabled";
+        const disponible = proposition.chargesTechniciens.some((c) => !c.indisponible);
+        const disabled = disponible ? "" : "disabled";
         propNonAffecteesBody.innerHTML = propNonAffectees.map((d, i) => `
             <tr class="${d.critique ? "row-critique" : ""}">
                 <td><strong>${echapper(d.code)}</strong></td>
@@ -329,7 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     propAffectationsBody.addEventListener("change", (e) => {
         const i = Number(e.target.dataset.index);
-        if (!propAffectations[i]) return;
+        if (!propAffectations[i] || !proposition) return;
         propError.hidden = true;
         if (e.target.dataset.action === "tech") {
             const techId = Number(e.target.value);
@@ -337,7 +373,11 @@ document.addEventListener("DOMContentLoaded", () => {
             propAffectations[i].technicienId = techId;
             propAffectations[i].technicien = tech ? tech.prenom : "";
         } else if (e.target.dataset.action === "jour") {
-            propAffectations[i].jour = e.target.value;
+            if (e.target.value !== proposition.jour) {
+                e.target.value = proposition.jour;
+                afficherMsg(propError, "La proposition est limitée à la journée sélectionnée.");
+            }
+            propAffectations[i].jour = proposition.jour;
         }
         afficherCharges();
     });
@@ -361,17 +401,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     propNonAffecteesBody.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-action='ajouter']");
-        if (!btn || !proposition.chargesTechniciens.length) return;
-        const [ajoutee] = propNonAffectees.splice(Number(btn.dataset.index), 1);
-        if (ajoutee) {
-            const tech = proposition.chargesTechniciens.find((c) => !c.indisponible) || proposition.chargesTechniciens[0];
-            propAffectations.push({
-                ...ajoutee,
-                technicienId: tech.technicienId,
-                technicien: tech.prenom,
-                jour: proposition.jour
-            });
+        if (!btn || !proposition) return;
+
+        const index = Number(btn.dataset.index);
+        const ajoutee = propNonAffectees[index];
+        if (!ajoutee) return;
+
+        const tech = proposition.chargesTechniciens.find((c) => {
+            if (c.indisponible) return false;
+            const chargeAjoutee = propAffectations
+                .filter((a) => Number(a.technicienId) === Number(c.technicienId)
+                    && a.jour === proposition.jour)
+                .reduce((total, a) => total + Number(a.duree), 0);
+            return Number(c.chargeExistante) + chargeAjoutee + Number(ajoutee.duree)
+                <= Number(c.capacite || 8);
+        });
+
+        if (!tech) {
+            return afficherMsg(propError, "Aucun technicien disponible avec une capacité suffisante.");
         }
+
+        propNonAffectees.splice(index, 1);
+        propAffectations.push({
+            ...ajoutee,
+            technicienId: tech.technicienId,
+            technicien: tech.prenom,
+            jour: proposition.jour
+        });
+
         propError.hidden = true;
         afficherCharges();
         afficherPropAffectations();
@@ -387,6 +444,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function validerProposition() {
+        if (!proposition) return;
         propError.hidden = true;
         if (!propAffectations.length) return afficherMsg(propError, "Aucune affectation à valider.");
 
@@ -420,6 +478,9 @@ document.addEventListener("DOMContentLoaded", () => {
     /* ---- 3. Affectation manuelle (POST /api/planning/affectations) ---- */
     async function ouvrirModal() {
         masquerMessages();
+        if (!techniciens.length) {
+            return afficherErreur("Aucun technicien disponible. Impossible de réaliser une affectation.");
+        }
         [demandeError, technicienError, dateError, formError].forEach((el) => { el.hidden = true; el.textContent = ""; });
         technicienSelect.innerHTML = '<option value="">Choisir un technicien</option>'
             + techniciens.map((t) => `<option value="${echapper(t.id)}">${echapper(t.prenom)}</option>`).join("");
@@ -427,7 +488,15 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await api.get(ENDPOINTS.demandes);
             const ouvertes = (Array.isArray(data) ? data : []).filter((d) => String(d.statut ?? "").toUpperCase() === "OUVERTE");
             demandeSelect.innerHTML = '<option value="">Choisir une demande</option>'
-                + ouvertes.map((d) => `<option value="${echapper(d.id)}">${echapper((d.code || "#" + d.id) + " — " + (d.equipement || "Équipement"))}</option>`).join("");
+                + ouvertes.map((d) => {
+                    const details = [
+                        libelleCat(d.categorie),
+                        d.priorite,
+                        d.dureeEstimee != null ? `${d.dureeEstimee} h` : null
+                    ].filter(Boolean).join(" · ");
+                    return `<option value="${echapper(d.id)}">${echapper(d.code || "#" + d.id)} — ${echapper(d.equipement || "Équipement")}${details ? ` (${echapper(details)})` : ""}</option>`;
+                }).join("");
+            datePlanifiee.value = dateFilter.value || aujourdHui;
             if (affecterDialog.showModal) affecterDialog.showModal();
         } catch (err) {
             afficherErreur("Impossible de charger les demandes : " + err.message);
@@ -472,7 +541,12 @@ document.addEventListener("DOMContentLoaded", () => {
     affecterDialog.addEventListener("click", (e) => { if (e.target === affecterDialog) affecterDialog.close(); });
     searchInput.addEventListener("input", afficherPlanning);
     technicienFilter.addEventListener("change", afficherPlanning);
-    dateFilter.addEventListener("change", () => { if (dateFilter.value && !proposition) optDate.value = dateFilter.value; chargerPlanning(); });
+    dateFilter.addEventListener("change", () => {
+        if (dateFilter.value && !proposition) {
+            optDate.value = dateFilter.value;
+        }
+        chargerPlanning();
+    });
 
     chargerPlanning();
 });

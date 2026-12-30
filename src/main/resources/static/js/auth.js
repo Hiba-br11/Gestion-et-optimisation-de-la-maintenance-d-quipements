@@ -178,10 +178,6 @@ if (loginForm) {
         }
     });
 
-    // Accès invité
-    $("guestButton").addEventListener("click", () => {
-        window.location.href = "/invite.html";
-    });
 }
 
 // ============================================================
@@ -192,11 +188,13 @@ const registerForm = $("registerForm");
 if (registerForm) {
 
     function validerInscription() {
+        const nom = $("nom").value.trim();
         const prenom = $("prenom").value.trim();
         const email = $("email").value.trim();
         const mdp = $("password").value;
         const confirmation = $("confirmPassword").value;
-
+        
+        if (!nom) return signaler("nom", "Saisissez votre nom.");
         if (!prenom) return signaler("prenom", "Saisissez votre prénom.");
         if (!email) return signaler("email", "Saisissez votre adresse e-mail.");
         if (!REGEX_EMAIL.test(email)) return signaler("email", "Cette adresse e-mail n’est pas valide.");
@@ -223,8 +221,7 @@ if (registerForm) {
                 headers: { "Content-Type": "application/json" },
                 credentials: "same-origin",
                 body: JSON.stringify({
-                    prenom: $("prenom").value.trim(),
-                    email: $("email").value.trim(),
+                    nom: $("nom").value.trim(),email: $("email").value.trim(),
                     motDePasse: $("password").value
                 })
             });

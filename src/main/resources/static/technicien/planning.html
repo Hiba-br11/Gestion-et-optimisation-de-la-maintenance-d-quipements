@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -39,6 +38,15 @@
 
         .planning-controls button:hover {
             background: var(--navy);
+        }
+
+        .planning-technicien {
+            margin-top: 20px;
+        }
+
+        .planning-technicien > h3 {
+            color: var(--teal);
+            margin-bottom: 15px;
         }
 
         .planning-days {
@@ -97,6 +105,7 @@
         <main class="content">
             <section class="card planning-panel">
                 <h2>Mon planning</h2>
+
                 <p class="planning-muted">
                     Consultez vos interventions planifiées et votre charge journalière.
                 </p>
@@ -104,6 +113,7 @@
                 <div class="planning-controls">
                     <label for="debut">Date de début :</label>
                     <input type="date" id="debut">
+
                     <button type="button" id="charger">
                         Afficher les 7 jours
                     </button>
@@ -113,7 +123,7 @@
                     Chargement du planning...
                 </div>
 
-                <div id="jours" class="planning-days"></div>
+                <div id="jours"></div>
             </section>
         </main>
     </div>
@@ -169,7 +179,7 @@
 
                 const lignes = await response.json();
 
-                if (!lignes.length) {
+                if (!Array.isArray(lignes) || lignes.length === 0) {
                     message.textContent =
                         "Aucune donnée de planning disponible.";
                     return;
@@ -178,9 +188,16 @@
                 message.textContent = "";
 
                 lignes.forEach(technicien => {
+                    const groupe = document.createElement("section");
+                    groupe.className = "planning-technicien";
+
                     const titre = document.createElement("h3");
-                    titre.textContent = `Planning de ${technicien.prenom}`;
-                    joursZone.appendChild(titre);
+                    titre.textContent = `Planning de ${technicien.prenom || "Technicien"}`;
+
+                    groupe.appendChild(titre);
+
+                    const grille = document.createElement("div");
+                    grille.className = "planning-days";
 
                     (technicien.jours || []).forEach(jour => {
                         const carte = document.createElement("article");
@@ -224,8 +241,11 @@
                             });
                         }
 
-                        joursZone.appendChild(carte);
+                        grille.appendChild(carte);
                     });
+
+                    groupe.appendChild(grille);
+                    joursZone.appendChild(groupe);
                 });
 
             } catch (e) {
